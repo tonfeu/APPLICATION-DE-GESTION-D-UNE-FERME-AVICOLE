@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% block title %}Journalisation du service production{% endblock %}
+
+{% block styles %}
+<style>
+  .main-content-bg {
+        background-color: #f3f3f3;
+        padding: 35px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+  .btn-details{
+  background-color: #0056b3;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+  }
+  .btn-details:hover {
+            background-color: #0106b3;
+            color: white;
+        }
+
+  #produitsTable {
+    width: 100%;
+    border-collapse: collapse; /* Fusionner les bordures de cellules */
+    margin-top: 20px;
+  }
+
+  #produitsTable th,
+  #produitsTable td {
+    border: 1px solid #ddd; /* Bordures des cellules */
+    padding: 8px; /* Espacement interne des cellules */
+    text-align: left; /* Alignement du texte à gauche */
+    color: #000; /* Couleur du texte en noir */
+  }
+
+  #produitsTable th {
+    background-color: #f2f2f2; /* Couleur de fond des en-têtes */
+  }
+
+  #produitsTable tr:nth-child(even) {
+    background-color: #f9f9f9; /* Couleur de fond des lignes paires */
+  }
+    .dataTables_filter input {
+        border: 1px solid #ccc;
+        padding: 5px;
+        border-radius: 4px;
+    }
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+<!--{% load custom_filters %}-->
+
+<div class="" style="background-color: #f8f9fa;">
+  <div class="main-content-bg">
+    <h2 class="text-center my-4"><i class="fas fa-box-open"></i> Produits prêts à la vente</h2>
+
+    <a href="{% url 'pretavendre_create' %}" class="btn btn-details my-3">Ajouter un nouveau produit prêt à vendre</a>
+    <span><button id="deleteButton" class="btn btn-danger my-3" disabled>Supprimer</button></span>
+
+    <!-- Tableau des produits -->
+    <table id="produitsTable" class="table table-striped table-bordered">
+      <thead class="thead-dark">
+        <tr>
+          <th><input type="checkbox" id="selectAll" title="Tout sélectionner"></th>
+          <th>Produit/Catégorie</th>
+          <th>Conditionnement</th>
+          <th>Quantité</th>
+          <th>Groupe de provenance</th>
+          <th>Date de modification</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in pretavendre_items %}
+          <tr>
+            <td><input type="checkbox" class="row-checkbox" name="selected_items" value="{{ item.id }}"></td>
+            <td>
+              {% if item.produit %}
+                {{ item.produit }}
+              {% else %}
+                {{ item.categorie }}
+              {% endif %}
+            </td>
+            <td>{{ item.conditionnement|default_if_none:"" }}</td>
+            <td>
+              <a href="#" class="open-modal" data-id="{{ item.id }}" data-quantite="{{ item.quantite }}" data-toggle="modal" data-target="#modalQuantite">
+                {{ item.quantite }}
+              </a>
+            </td>
+            <td>{{ item.groupepou }}</td>
+            <td>{{ item.date_modification }}</td>
+            <td>
+              <a href="{% url 'pretavendre_updateAll' item.pk %}" class="btn btn-secondary btn-sm">Modifier</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="modalQuantite" tabindex="-1" role="dialog" aria-labelledby="modalQuantiteLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalQuantiteLabel">Modifier Quantité</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="modalForm" method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="quantite">Nouvelle Quantité</label>
+                            <input type="number" class="form-control" id="quantite" name="quantite">
+                        </div>
+                        <input type="hidden" id="item_id" name="item_id" value="">
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+<script>
+  $(document).ready(function() {
+    $('#produitsTable').DataTable({
+      "paging": true,
+      "lengthChange": true,
+      "searching": true,
+      "ordering": false,
+      "info": true,
+      "autoWidth": false,
+      "responsive": true
+
+    });
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var select = document.getElementById('categorieSelect');
+    var rows = document.querySelectorAll('#produitsTable tbody tr');
+
+    select.addEventListener('change', function() {
+        var filterValue = select.value.toLowerCase();
+        rows.forEach(function(row) {
+            var text = row.textContent.toLowerCase();
+            if (text.includes(filterValue) || filterValue === '') {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+
+    var modal = document.getElementById('modalQuantite');
+    modal.addEventListener('show.bs.modal', function(event) {
+      var button = event.relatedTarget;
+      var itemId = button.getAttribute('data-id');
+      var quantite = button.getAttribute('data-quantite');
+      var form = document.getElementById('modalForm');
+      form.action = "{% url 'pretavendre_update' 0 %}".replace('0', itemId);
+      document.getElementById('quantite').value = quantite;
+      document.getElementById('item_id').value = itemId;
+    });
+
+    var form = document.getElementById('modalForm');
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+      var formData = new FormData(form);
+      var itemId = formData.get('item_id');
+      var quantite = formData.get('quantite');
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', form.action, true);
+      xhr.setRequestHeader('X-CSRFToken', '{{ csrf_token }}');
+      xhr.onload = function() {
+        if (xhr.status === 200) {
+          $('#modalQuantite').modal('hide');
+          location.reload();
+        } else {
+          console.error('Erreur lors de la mise à jour de la quantité');
+        }
+      };
+      xhr.onerror = function() {
+        console.error('Erreur réseau lors de la mise à jour de la quantité');
+      };
+      xhr.send(formData);
+    });
+  });
+</script>
+<script>
+  $(document).ready(function() {
+    var table = $('#produitsTable').DataTable();
+
+    $('#produitsTable tbody').on('click', 'input.row-checkbox', function() {
+      var row = $(this).closest('tr');
+      if (this.checked) {
+        row.addClass('selected');
+      } else {
+        row.removeClass('selected');
+      }
+      updateButtonStates();
+    });
+
+    $('#selectAll').on('click', function() {
+      var isChecked = this.checked;
+      $('#produitsTable tbody input.row-checkbox').prop('checked', isChecked);
+      $('#produitsTable tbody tr').toggleClass('selected', isChecked);
+      updateButtonStates();
+    });
+
+    function updateButtonStates() {
+      var selectedRows = $('#produitsTable tbody input.row-checkbox:checked').length;
+      $('#deleteButton').prop('disabled', selectedRows === 0);
+    }
+
+    $('#deleteButton').on('click', function() {
+      var selectedIds = [];
+      $('#produitsTable tbody input.row-checkbox:checked').each(function() {
+        selectedIds.push($(this).val());
+      });
+
+      if (selectedIds.length > 0) {
+        var confirmation = confirm("Êtes-vous sûr de vouloir supprimer les éléments sélectionnés?");
+        if (confirmation) {
+          $.ajax({
+            url: '{% url "pretavendre_delete_selected" %}',
+            method: 'POST',
+            data: {
+              'ids': selectedIds,
+              'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+              location.reload();
+            },
+            error: function(response) {
+              console.error('Erreur lors de la suppression des éléments');
+            }
+          });
+        }
+      }
+    });
+  });
+</script>
+
+{% endblock %}

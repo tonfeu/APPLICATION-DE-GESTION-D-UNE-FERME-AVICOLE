@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% load custom_filters %}
+{% block title %}Liste des groupes de poules{% endblock %}
+
+{% block styles %}
+<style>
+    .form-container {
+        background-color: #f8f9fa; /* Gris clair */
+        padding: 20px;
+        border-radius: 10px;
+    }
+    .form-group label {
+        font-weight: bold;
+    }
+    .form-control {
+        max-width: 100%;
+    }
+    .page-container {
+        background-color: #e9ecef; /* Gris plus foncé pour l'extérieur */
+        padding: 50px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container page-container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="form-container">
+                <a href="{% url 'pretavendre_list' %}" class="btn btn-secondary mb-4">Retour à la liste</a>
+                <h2 class="mb-4">{% if form.instance.pk %}Modifier{% else %}Ajouter{% endif %} un produit prêt à vendre</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="produit">{{ form.produit.label_tag }}</label>
+                            {{ form.produit|add_class:"form-control" }}
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="categorie">{{ form.categorie.label_tag }}</label>
+                            {{ form.categorie|add_class:"form-control" }}
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="quantite">{{ form.quantite.label_tag }}</label>
+                            {{ form.quantite|add_class:"form-control" }}
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="conditionnement">{{ form.conditionnement.label_tag }}</label>
+                            {{ form.conditionnement|add_class:"form-control" }}
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-12">
+                            <label for="groupepou">{{ form.groupepou.label_tag }}</label>
+                            {{ form.groupepou|add_class:"form-control" }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

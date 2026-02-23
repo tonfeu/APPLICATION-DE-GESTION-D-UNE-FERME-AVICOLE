@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Journalisation du service production{% endblock %}
+
+{% block content %}
+  <h2>Modifier Quantité</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" name="change_qtte" class="btn btn-primary">Enregistrer</button>
+    <a href="{% url 'pretavendre_list' %}" class="btn btn-secondary">Annuler</a>
+
+  </form>
+{% endblock %}

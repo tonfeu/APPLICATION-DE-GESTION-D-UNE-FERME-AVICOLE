@@ -1,0 +1,357 @@
+{% extends 'base.html' %}
+
+{% block title %}Journalisation du service production{% endblock %}
+
+{% block styles %}
+<style>
+    .main-content-bg {
+        background-color: #f3f3f3; /* Gris clair */
+        padding: 20px;
+    }
+    .container {
+        max-width: 800px;
+        margin: auto;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        background-color: #f9f9f9;
+    }
+    .container h1 {
+        font-size: 2em;
+        color: #333;
+    }
+    .container h2 {
+        font-size: 1.5em;
+        color: #555;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 5px;
+    }
+    .container p {
+        font-size: 1em;
+        color: #666;
+    }
+    .container table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .container table, .container th, .container td {
+        border: 1px solid #eee; /* Bordures plus discrètes */
+    }
+    .container th, .container td {
+        padding: 10px;
+        text-align: left;
+    }
+    .container th {
+        background-color: #f2f2f2;
+    }
+    .date-container {
+        background-color: #ffffff;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .date-form {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    .small-column {
+        width: 20%; /* Réduit la largeur des premières colonnes */
+    }
+    .table-sm {
+        font-size: 0.9em; /* Réduit la taille de police pour les tableaux */
+    }
+    .table-sm th,
+    .table-sm td {
+        padding: 8px; /* Réduit l'espacement interne des cellules */
+    }
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        #fiche-journalisation, #fiche-journalisation * {
+            visibility: visible;
+        }
+        #fiche-journalisation {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content-bg">
+    <div class="date-container">
+        <form method="post" action="{% url 'journal-detail' %}" class="mt-4 date-form">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label for="date" class="form-label">Date:</label>
+                <input type="date" id="date" name="date" class="form-control" value="{{ today_date|date:'Y-m-d' }}">
+            </div>
+            <button type="submit" class="btn btn-primary">Obtenir</button>
+        </form>
+    </div>
+    {% if error %}
+    <div class="alert alert-danger mt-4">
+        {{ error }}
+    </div>
+    {% endif %}
+    {% if grouped_ponte or grouped_eclosion or grouped_mortalite or grouped_croissance or grouped_actquot or summed_consommations %}
+
+    <div class="container mt-5">
+        <div id="fiche-journalisation">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <p class="text-muted" style="font-size: 1.25rem;">Nom de la ferme</p>
+                    <p class="text-muted" style="font-size: 1.25rem;">Service de production</p>
+                </div>
+                <div>
+                    <p class="text-muted" style="font-size: 1.25rem;">{{ date_str }}</p>
+                </div>
+            </div>
+            <div class="text-center mb-4">
+                <h1>Fiche de Journalisation</h1>
+            </div>
+
+
+            {% if grouped_ponte %}
+            <div class="mb-4">
+                <h2>Ponte</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Bandes</th>
+                            <th>Nombre</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                            {% for groupe, pontes in grouped_ponte.items %}
+                              {% for ponte in pontes %}
+                            <tr>
+                            <td>{{ groupe }}</td>
+                            <td>{{ ponte.nombre }}</td>
+                        </tr>
+                    {% endfor %}
+                            {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+{% if grouped_eclosion %}
+<div class="mb-4">
+    <h2>Eclosion</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Bande</th>
+                <th>quantite</th>
+                <th>Malades</th>
+                <th>Morts</th>
+            </tr>
+        </thead>
+        <tbody>
+                {% for groupe, eclosions in grouped_eclosion.items %}
+
+                    {% for eclosion in eclosions %}
+            <tr>
+                        <td>{{ groupe }}</td>
+                        <td>{{ eclosion.quantite }}</td>
+                        <td>{{ eclosion.Malades }}</td>
+                        <td>{{ eclosion.Morts }}</td>
+            </tr>
+        {% endfor %}
+                {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+            {% if grouped_mortalite %}
+<div class="mb-4">
+    <h2>Mortalité</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Bande</th>
+                <th>Nombre</th>
+                <th>Raison</th>
+                <th>Mesures</th>
+            </tr>
+        </thead>
+        <tbody>
+                {% for groupe, mortalites in grouped_mortalite.items %}
+                {% for mortalite in mortalites %}
+            <tr>
+                <td>{{ groupe }}</td>
+                <td>{{ mortalite.nombre }}</td>
+                <td>{{ mortalite.raison }}</td>
+                <td>{{ mortalite.mesures }}</td>
+            </tr>
+                {% endfor %}
+                {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+            {% if grouped_croissance %}
+<div class="mb-4">
+    <h2>Croissance</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Bande</th>
+                <th>Poids moyen</th>
+            </tr>
+        </thead>
+        <tbody>
+                {% for groupe, croissances in grouped_croissance.items %}
+                    {% for croissance in croissances %}
+            <tr>
+                <td>{{ groupe }}</td>
+                        <td>{{ croissance.poidsmoyen }}</td>
+            </tr>
+                {% endfor %}
+                {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+            {% endif %}
+
+
+
+            {% if grouped_actquot %}
+            <div class="mb-4">
+                <h2>Activités effectuées aujourd'hui</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="small-column">Bande</th>
+                    {% for groupe, actquots in grouped_actquot.items %}
+                            <th>{{ groupe }}</th>
+                            {% endfor %}
+
+                        </tr>
+
+                    </thead>
+                    <tbody>
+
+                        <tr>
+                            <td>Activites faites en journee</td>
+                            {% for groupe, actquots in grouped_actquot.items %}
+                            {% for actquot in actquots %}
+                            <td>{{ actquot.activitesEffectuees|linebreaks }}</td>
+                            {% endfor %}
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            {% if grouped_historique_vaccin_traitement %}
+            <div class="mb-4">
+                <h2>Historique Vaccin/Traitement</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Groupe</th>
+                            <th>Type</th>
+                            <th>Nom</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                            {% for groupe, historique_vaccin_traitements in grouped_historique_vaccin_traitement.items %}
+                {% for historique_vaccin_traitement in historique_vaccin_traitements %}
+                        <tr>
+                            <td>{{ groupe }}</td>
+                            <td>{{ historique_vaccin_traitement.type }}</td>
+                            <td>{{ historique_vaccin_traitement.nom }}</td>
+                            <td>{{ historique_vaccin_traitement.description }}</td>
+                        </tr>
+                        {% endfor %}
+                {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            {% endif %}
+
+
+                {% if grouped_visite_veterinaire %}
+            <div class="mb-4">
+                <h2>Visites Vétérinaires</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Groupe</th>
+                            <th>Vétérinaire</th>
+                            <th>Observations</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                            {% for groupe, visite_veterinaires in grouped_visite_veterinaire.items %}
+                {% for visite_veterinaire in visite_veterinaires %}
+                    <tr>
+                            <td>{{ groupe }}</td>
+                            <td>{{ visite_veterinaire.veterinaire }}</td>
+                            <td> {{ visite_veterinaire.observations }}</td>
+                        </tr>
+                            {% endfor %}
+                {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            {% endif %}
+
+            {% if summed_consommations %}
+            <div class="mb-4">
+                <h2>Consommation des produits en stock</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Produit en stock</th>
+                            <th>Quantité</th>
+                            <th>Unité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for consommation in summed_consommations %}
+                        <tr>
+                            <td>{{ consommation.stock__nom }}</td>
+                            <td>{{ consommation.total_quantite }}</td>
+                            <td>{{ consommation.unite__nom }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+
+        </div>
+
+
+        <div class="text-center">
+            <button type="button" class="btn btn-secondary" onclick="window.print();">Imprimer</button>
+            <button type="button" class="btn btn-info" onclick="exportToPDF();">Exporter PDF</button>
+        </div>
+    </div>
+            {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function printJournalisation() {
+    window.print();
+}
+
+document.querySelector('.btn-secondary').addEventListener('click', printJournalisation);
+</script>
+
+{% endblock %}

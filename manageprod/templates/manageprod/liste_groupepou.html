@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Liste des groupes de poulets{% endblock %}
+
+{% block styles %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3" style="overflow-x: auto;">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Liste des groupes de poulets</h4>
+                    <div class="button-container">
+                        <!-- Bouton Ajouter qui ouvre le modal -->
+                        <a href="{% url 'groupepou_create' %}" class="btn btn-primary mb-3">
+                            <i class="fas fa-plus"></i> Ajouter
+                        </a>
+                        <!-- Bouton Modifier -->
+                        <button type="button" class="btn btn-warning mb-3" id="editButton" disabled>
+                            <i class="fas fa-edit"></i> Modifier
+                        </button>
+                        <!-- Bouton Supprimer -->
+                        <button type="button" class="btn btn-danger mb-3" id="deleteButton" disabled>
+                            <i class="fas fa-trash"></i> Supprimer
+                        </button>
+                        <!-- Bouton Joindre une acquisition -->
+                        <button type="button" class="btn btn-primary mb-3" id="joinAcquisitionButton" disabled>
+                            Joindre une acquisition
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="example" class="table table-striped table-bordered" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAll"></th>
+                                    <th style="width: 10%;">Indicatif</th>
+                                    <th style="width: 10%;">Date d'arrivée</th>
+                                    <th style="width: 5%;">Mâle(s)</th>
+                                    <th style="width: 5%;">Femelle(s)</th>
+                                    <th style="width: 5%;">Total</th>
+                                    <th style="width: 10%;">Type</th>
+                                    <th style="width: 15%;">Description</th>
+                                    <th style="width: 8%;">Poids</th>
+                                    <th style="width: 8%;">Âge</th>
+                                    <th style="width: 10%;">Enclos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for groupepou in groupepou_list %}
+                                <tr>
+                                    <td><input type="checkbox" class="select-row"></td>
+                                    <td>{{ groupepou.indicatif }}</td>
+                                    <td>{{ groupepou.arrivedate }}</td>
+                                    <td>{{ groupepou.nombremale }}</td>
+                                    <td>{{ groupepou.nombrefemele }}</td>
+                                    <td>{{ groupepou.get_total_individus }}</td>
+                                    <td>{{ groupepou.get_type_display }}</td>
+                                    <td>{{ groupepou.description }}</td>
+                                    <td>{{ groupepou.get_poids_moyen_display }}</td>
+                                    <td>{{ groupepou.get_age_moyen_display }}</td>
+                                    <td>{{ groupepou.enclos.indicatif }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const selectRowCheckboxes = document.querySelectorAll('.select-row');
+    const editButton = document.getElementById('editButton');
+    const deleteButton = document.getElementById('deleteButton');
+    const joinAcquisitionButton = document.getElementById('joinAcquisitionButton');
+
+    selectAllCheckbox.addEventListener('click', function() {
+        selectRowCheckboxes.forEach(checkbox => {
+            checkbox.checked = selectAllCheckbox.checked;
+        });
+        toggleActionButtons();
+    });
+
+    selectRowCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('click', toggleActionButtons);
+    });
+
+    function toggleActionButtons() {
+        const anyChecked = Array.from(selectRowCheckboxes).some(checkbox => checkbox.checked);
+        editButton.disabled = !anyChecked;
+        deleteButton.disabled = !anyChecked;
+        joinAcquisitionButton.disabled = !anyChecked;
+    }
+});
+
+$(document).ready(function() {
+    if ($.fn.DataTable.isDataTable('#example')) {
+        $('#example').DataTable().destroy();
+    }
+
+    $('#example').DataTable({
+
+        "ordering": false, // Désactiver le tri sur les colonnes
+        "lengthMenu": [10, 25, 50, 75, 100],
+        "pageLength": 10,
+        "autoWidth": false // Désactiver la largeur automatique des colonnes
+    });
+});
+
+
+
+
+</script>
+{% endblock %}

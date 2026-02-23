@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+{% load static %}   `
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facture {{ facture.pk }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+    <style>
+        @media print {
+        body {
+            font: 400 .875rem 'Open Sans', sans-serif;
+            color: #05070b; /* Couleur de texte */
+            background-color: #f0f0f0; /* Fond plus clair */
+            position: relative;
+            height: 100%;
+        }
+
+        .invoice-container {
+            padding: 1rem;
+            background-color: #ffffff; /* Fond de la facture */
+            border-radius: 8px; /* Coins arrondis */
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1); /* Ombre légère */
+        }
+
+        .invoice-container .invoice-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .invoice-container .invoice-header .invoice-logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #05070b; /* Couleur de texte */
+            margin-right: 1rem; /* Espacement avec le logo */
+        }
+
+        .invoice-container .invoice-header .invoice-logo img {
+            max-height: 20px; /* Taille maximale du logo */
+            max-width: 60px; /* Largeur maximale du logo */
+        }
+
+        .invoice-container .invoice-details {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            line-height: 180%;
+            background-color: #ffffff; /* Fond des détails */
+            border-radius: 8px; /* Coins arrondis */
+            box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1); /* Légère ombre */
+        }
+
+        .custom-table {
+            border: 1px solid #dee2e6; /* Bordure plus claire */
+        }
+
+        .custom-table thead {
+            background-color: #f8f9fa; /* Fond de l'en-tête du tableau */
+            color: #6c757d; /* Couleur de texte de l'en-tête */
+        }
+
+        .custom-table>tbody tr:hover {
+            background-color: #f1f1f1; /* Fond survolé plus clair */
+        }
+
+        .custom-table>tbody tr:nth-of-type(even) {
+            background-color: #ffffff; /* Fond des lignes paires */
+        }
+
+        .custom-table>tbody td {
+            border: 1px solid #dee2e6; /* Bordure des cellules */
+        }
+
+        .invoice-footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1rem;
+            color: #6c757d; /* Couleur de texte du pied de page */
+        }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="invoice-container">
+
+        <!-- Informations sur la facture -->
+        <div class="row gutters">
+            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6">
+                <div class="invoice-details">
+                    <div class="row gutters invoice-header">
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6">
+                            <img src="{% static 'images/logo.png' %}" alt="Logo Avigest">
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6">
+                            <h1 class="invoice-logo">Avigest</h1>
+                        </div>
+                    </div>
+                    <address>
+                        Client: {{ facture.client.nom }} {{ facture.client.prenom }}<br>
+                        Adresse: {{ facture.client.adresse_ville }}, {{ facture.client.adresse_quartier }}<br>
+                        Contact: {{ facture.client.contact_whatsapp }}<br>
+                    </address>
+                </div>
+            </div>
+            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6 text-right">
+                <div class="invoice-details">
+                    <div class="invoice-num">
+                        <div>Facture N°: #00{{ facture.pk }}</div>
+                        <div>Date: {{ facture.facture_date_time|date:"d/m/Y H:i" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau des produits -->
+        <div class="row gutters">
+            <div class="col-lg-12 col-md-12 col-sm-12">
+                <div class="table-responsive">
+                    <table class="table custom-table">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Quantité</th>
+                                <th>Prix unitaire</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for produit in produits %}
+                            <tr>
+                                <td>{{ produit.produit }}</td>
+                                <td>{{ produit.quantity_achat }}</td>
+                                <td>{{ produit.price_finich }}</td>
+                                <td>{{ produit.total_a }} Fcfa</td>
+                            </tr>
+                            {% endfor %}
+                            <tr>
+                                <td colspan="3" class="text-right"><strong>Net à payer</strong></td>
+                                <td><strong>{{ facture.total }} Fcfa</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pied de page de la facture -->
+        <div class="row gutters">
+            <div class="col-lg-12 col-md-12 col-sm-12">
+                <div class="invoice-footer">
+                    Merci pour votre achat.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

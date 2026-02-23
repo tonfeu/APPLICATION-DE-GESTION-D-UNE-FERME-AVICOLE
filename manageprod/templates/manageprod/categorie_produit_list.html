@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+{% block title %}Journalisation du service production{% endblock %}
+
+{% block styles %}
+<style>
+    body {
+        background-color: #f0f0f0; /* Couleur de fond gris doux */
+    }
+    .content-container {
+        background-color: #f3f3f3; /* Gris clair */
+        padding: 20px; /* Espacement autour du contenu */
+        border-radius: 10px; /* Coins arrondis */
+        box-shadow: 0 0 10px rgba(0,0,0,0.1); /* Ombre légère */
+    }
+    .table-header-1 {
+        background-color: #305538; /* Bleu plus sombre pour l'en-tête de la première table */
+        color: #ffffff; /* Texte blanc */
+    }
+    .table-header-2 {
+        background-color: #3b5672; /* Vert plus sombre pour l'en-tête de la deuxième table */
+        color: #ffffff; /* Texte blanc */
+    }
+    .btn-pimary {
+        background-color: transparent; /* Boutons sans fond */
+        border: 2px solid #305538; /* Bordure bleue plus sombre */
+        color: #305538; /* Texte bleu plus sombre */
+        border-radius: 5px; /* Coins arrondis */
+        padding: 5px 10px; /* Espacement interne */
+    }
+    .btn-scondary {
+        background-color: transparent; /* Boutons sans fond */
+        border: 2px solid #3b5672; /* Bordure bleue plus sombre */
+        color: #3b5672; /* Texte bleu plus sombre */
+        border-radius: 5px; /* Coins arrondis */
+        padding: 5px 10px; /* Espacement interne */
+    }
+    .btn-pimary:hover {
+        background-color: #305538; /* Couleur de fond au survol */
+        color: #ffffff; /* Texte blanc au survol */
+        border: 2px solid #305538;
+    }
+    .btn-scondary:hover {
+        background-color: #3b5672; /* Couleur de fond au survol */
+        color: #ffffff;
+    }
+    .selected-product {
+        background-color: #a6aca8; /* Couleur de fond plus douce pour la sélection */
+    }
+    .product-row:hover, .subcategory-row:hover {
+        cursor: pointer;
+        background-color: #f8f9fa; /* Couleur de fond au survol des lignes */
+    }
+    .action-icons a {
+        margin-right: 10px; /* Espace entre les icones */
+    }
+    .delete-icon {
+        color: #dc3545; /* Couleur rouge pour l'icône de suppression */
+    }
+    /* Ajustement de la largeur des colonnes */
+    .table td, .table th {
+        white-space: nowrap; /* Empêche le texte de se rompre */
+        overflow: hidden; /* Masque le texte en surplus */
+        text-overflow: ellipsis; /* Affiche des points de suspension si le texte dépasse */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid content-container">
+    <h2 class="">Gestion des produits</h2> <br>
+    <br>
+
+    <div class="row">
+        <div class="col-md-4">
+            <h4 class="text-center">Produits</h4>
+            <button class="btn btn-pimary mb-3" data-toggle="modal" data-target="#productModal" title="Ajouter un produit"><i class="fas fa-plus"></i></button>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="productsTable">
+                    <thead class="table-header-1">
+                        <tr>
+                            <th style="width: 60%;">Nom</th>
+                            <th style="width: 40%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                            <tr data-product-id="{{ product.id }}" class="product-row">
+                                <td>{{ product.nom }}</td>
+                                <td class="action-icons">
+                                    <a href="#" class="edit-product" title="Modifier"><i class="fas fa-pencil-alt"></i></a>
+                                    <a href="#" class="delete-product delete-icon" title="Supprimer"><i class="fas fa-trash-alt"></i></a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-md-1"></div>
+        <div class="col-md-7">
+            <h4 class="text-center">Catégories</h4>
+            <button class="btn btn-scondary mb-3" data-toggle="modal" data-target="#subcategoryModal" title="Ajouter une catégorie"><i class="fas fa-plus"></i></button>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="subcategoriesTable">
+                    <thead class="table-header-2">
+                        <tr>
+                            <th style="width: 40%;">Nom de la sous-catégorie</th>
+                            <th style="width: 40%;">Description de la sous-catégorie</th>
+                            <th style="width: 20%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product, subcategories in subcategories_by_product.items %}
+                            {% for subcategory in subcategories %}
+                                <tr data-product-id="{{ product.id }}" class="subcategory-row">
+                                    <td>{{ subcategory.nom }}</td>
+                                    <td>{{ subcategory.description }}</td>
+                                    <td class="action-icons">
+                                        <a href="#" class="edit-subcategory" title="Modifier"><i class="fas fa-pencil-alt"></i></a>
+                                        <a href="#" class="delete-subcategory delete-icon" title="Supprimer"><i class="fas fa-trash-alt"></i></a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for product in products %}
+<div class="modal fade" id="editProductModal{{ product.id }}" tabindex="-1" role="dialog" aria-labelledby="productModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <!-- Modal content will be loaded dynamically via AJAX -->
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% for product, subcategories in subcategories_by_product.items %}
+{% for subcategory in subcategories %}
+<div class="modal fade" id="editSubcategoryModal{{ subcategory.id }}" tabindex="-1" role="dialog" aria-labelledby="subcategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <!-- Modal content will be loaded dynamically via AJAX -->
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endfor %}
+
+<!-- Product Modal -->
+<div class="modal fade" id="productModal" tabindex="-1" role="dialog" aria-labelledby="productModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="productModalLabel">Ajout d'un produit</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    {{ product_form.as_p }}
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" name="add_product" class="btn btn-primary">Sauvegarder le produit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Subcategory Modal -->
+<div class="modal fade" id="subcategoryModal" tabindex="-1" role="dialog" aria-labelledby="subcategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="subcategoryModalLabel">Ajout d'une catégorie</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    {{ subcategory_form.as_p }}
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" name="add_subcategory" class="btn btn-primary">Sauvegarder la catégorie</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var productRows = document.querySelectorAll('.product-row');
+    var subcategoryRows = document.querySelectorAll('.subcategory-row');
+
+    productRows.forEach(function(row) {
+        row.addEventListener('click', function() {
+            var productId = this.getAttribute('data-product-id');
+            var productName = this.querySelector('td').textContent.trim();
+            document.title = 'Sous-catégories : ' + productName;
+
+            productRows.forEach(function(row) {
+                row.classList.remove('selected-product');
+            });
+
+            this.classList.add('selected-product');
+
+            subcategoryRows.forEach(function(subRow) {
+                if (subRow.getAttribute('data-product-id') === productId) {
+                    subRow.style.display = '';
+                } else {
+                    subRow.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.delete-product').forEach(function(button) {
+        button.addEventListener('click', function(event) {
+            event.stopPropagation();
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce produit?')) {
+                var row = this.closest('tr');
+                var productId = row.getAttribute('data-product-id');
+                fetch(`/delete_product/${productId}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                }).then(response => response.json()).then(data => {
+                    if (data.success) {
+                        row.remove();
+                    } else {
+                        alert('Erreur lors de la suppression du produit');
+                    }
+                });
+            }
+        });
+    });
+
+    document.querySelectorAll('.delete-subcategory').forEach(function(button) {
+        button.addEventListener('click', function(event) {
+            event.stopPropagation();
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette sous-catégorie?')) {
+                var row = this.closest('tr');
+                var subcategoryId = row.getAttribute('data-subcategory-id');
+                fetch(`/delete_subcategory/${subcategoryId}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                }).then(response => response.json()).then(data => {
+                    if (data.success) {
+                        row.remove();
+                    } else {
+                        alert('Erreur lors de la suppression de la sous-catégorie');
+                    }
+                });
+            }
+        });
+    });
+
+    $(document).ready(function() {
+    $('#editProductForm').submit(function(event) {
+        event.preventDefault();
+        var form = $(this);
+        var url = form.attr('action');
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: form.serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#editProductModal').modal('hide');
+                    // Refresh or update the product list view if needed
+                    location.reload();
+                } else {
+                    alert('Erreur lors de la sauvegarde des modifications du produit.');
+                }
+            },
+            error: function() {
+                alert('Erreur lors de la communication avec le serveur.');
+            }
+        });
+    });
+
+    $('#editSubcategoryForm').submit(function(event) {
+        event.preventDefault();
+        var form = $(this);
+        var url = form.attr('action');
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: form.serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#editSubcategoryModal').modal('hide');
+                    // Refresh or update the subcategory list view if needed
+                    location.reload();
+                } else {
+                    alert('Erreur lors de la sauvegarde des modifications de la sous-catégorie.');
+                }
+            },
+            error: function() {
+                alert('Erreur lors de la communication avec le serveur.');
+            }
+        });
+    });
+});
+
+    function getCookie(name) {
+        var cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            var cookies = document.cookie.split(';');
+            for (var i = 0; i < cookies.length; i++) {
+                var cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+
+</script>
+{% endblock %}

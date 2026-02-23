@@ -1,0 +1,28 @@
+{% extends 'base1.html' %}
+
+{% block content %}
+<h1 class="text-center">Liste des Factures</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Client</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Crédit</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for facture in factures %}
+        <tr>
+            <td>{{ facture.id }}</td>
+            <td>{{ facture.client.nom }} {{ facture.client.prenom }}</td>
+            <td>{{ facture.facture_date_time }}</td>
+            <td>{{ facture.total }}</td>
+            <td>{{ facture.credit|yesno:"Oui,Non" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock content %}

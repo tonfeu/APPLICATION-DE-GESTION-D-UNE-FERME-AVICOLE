@@ -1,0 +1,207 @@
+{% extends 'base1.html' %}
+
+{% block styles %}
+<style>
+    .main-content-bg {
+        background-color: #f9f9f9;
+        padding: 35px;
+    }
+    .contain {
+        background-color: #ffffff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .table thead th {
+        background-color: #28525f;
+        color: #ffffff;
+    }
+    .entete {
+    background-color: #28525f;
+        color: #ffffff;
+    }
+    .dataTables_filter input {
+        border: 1px solid #ccc;
+        padding: 5px;
+        border-radius: 4px;
+    }
+    .modal-content {
+        background-color: #fff;
+        box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
+    }
+    .modal-backdrop {
+        background-color: rgba(0, 0, 0, 0.6);
+    }
+    .badge-payee {
+        background-color: #28a745;
+        color: #fff;
+    }
+    .badge-impayee {
+        background-color: #da5966;
+        color: #fff;
+    }
+
+    @media print {
+        .table th:last-child,
+        .table td:last-child {
+            display: none;
+        }
+        .modal,
+        .modal-backdrop {
+            display: none;
+        }
+        body * {
+            visibility: hidden;
+        }
+        .main-content-bg, .main-content-bg * {
+            visibility: visible;
+        }
+        .main-content-bg {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content-bg">
+    <div class="contain">
+        <h1 class="text-center entete text-white">Historique des Factures</h1>
+        <br>
+<!--        <button id="printTableBtn" class="btn btn-primary mb-3">Imprimer</button>-->
+        <table id="produitsTable" class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Client</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Total</th>
+                    <th scope="col">État de la facture</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                <tr>
+                    <th scope="row">{{ forloop.counter }}</th>
+                    <td>{{ invoice.client.nom }} {{ invoice.client.prenom }}</td>
+                    <td>{{ invoice.facture_date_time|date:"d/m/Y H:i" }}</td>
+                    <td>{{ invoice.total }} Fcfa</td>
+                    <td>
+                        {% if invoice.credit %}
+                        <span class="badge badge-impayee">Impayée</span>
+                        {% else %}
+                        <span class="badge badge-payee">Payée</span>
+                        {% endif %}
+                    </td>
+
+        <td>
+                        <!-- Bouton pour ouvrir la modal de confirmation -->
+                        <button type="button" class="btn btn-danger btn-sm mr-3" data-toggle="modal" data-target="#confirmDeleteModal{{ invoice.pk }}">
+                            <i class="fa fa-trash" aria-hidden="true" title="Supprimer"></i>
+                        </button>
+
+                        <!-- Modal de confirmation de suppression -->
+                        <div class="modal fade" id="confirmDeleteModal{{ invoice.pk }}" tabindex="-1" role="dialog" aria-labelledby="confirmDeleteModalLabel{{ invoice.pk }}" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="confirmDeleteModalLabel{{ invoice.pk }}">Confirmer la suppression</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>Voulez-vous vraiment supprimer la facture de {{ invoice.client.nom }} {{ invoice.client.prenom }} d'un montant de {{ invoice.total }} Fcfa créée le {{ invoice.facture_date_time|date:"d/m/Y H:i" }} ?</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                                        <!-- Formulaire pour soumettre la suppression -->
+                                        <form method="post" action="{% url 'supprimer_facture' invoice.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="printInvoice('{{ invoice.pk }}')">
+                    <i class="fa fa-print" aria-hidden="true" title="Imprimer"></i>
+                </button>
+                    </td>
+    </tr>
+    {% endfor %}
+</tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+<script>
+      $(document).ready(function() {
+        $('#produitsTable').DataTable({
+          "paging": true,
+          "lengthChange": true,
+          "searching": true,
+          "ordering": false,
+          "info": true,
+          "autoWidth": false,
+          "responsive": true,
+          "language": {
+            "decimal": "",
+            "emptyTable": "Aucune donnée disponible dans le tableau",
+            "info": "Affichage de _START_ à _END_ sur _TOTAL_ entrées",
+            "infoEmpty": "Affichage de 0 à 0 sur 0 entrée",
+            "infoFiltered": "(filtré à partir de _MAX_ entrées totales)",
+            "infoPostFix": "",
+            "thousands": ",",
+            "lengthMenu": "Afficher _MENU_ entrées",
+            "loadingRecords": "Chargement...",
+            "processing": "Traitement...",
+            "search": "Rechercher:",
+            "zeroRecords": "Aucun enregistrement correspondant trouvé",
+            "paginate": {
+              "first": "Premier",
+              "last": "Dernier",
+              "next": "Suivant",
+              "previous": "Précédent"
+            },
+            "aria": {
+              "sortAscending": ": activer pour trier la colonne par ordre croissant",
+              "sortDescending": ": activer pour trier la colonne par ordre décroissant"
+            }
+          }
+        });
+        $('#printTableBtn').on('click', function() {
+            window.print();
+        });
+
+      });
+    </script>
+<script>
+    function printInvoice(invoiceId) {
+        // URL pour récupérer les détails de la facture
+        var url = "{% url 'imprimer_facture' 0 %}".replace('0', invoiceId);
+
+        // Ouvrir la facture dans une nouvelle fenêtre
+        var newWindow = window.open(url, '_blank');
+        if (newWindow) {
+            newWindow.focus();
+            // Déclencher l'impression après le chargement de la fenêtre
+            newWindow.onload = function() {
+                newWindow.print();
+            };
+        } else {
+            alert("Votre navigateur bloque l'ouverture automatique de fenêtres. Veuillez autoriser cette action pour imprimer la facture.");
+        }
+    }
+</script>
+{% endblock %}
+

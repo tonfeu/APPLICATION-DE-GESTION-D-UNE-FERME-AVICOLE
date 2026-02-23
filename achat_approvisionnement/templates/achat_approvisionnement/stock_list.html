@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+   <div class="container mt-4">
+        <h1>Gestion des Stocks et Catégories</h1>
+        <button class="btn btn-secondary mb-3" data-toggle="modal" data-target="#manageUniteModal">Gérer les Unités de Mesure</button>
+
+        <div class="row">
+            <div class="col-md-4">
+                <h1>Categories List</h1>
+                <button class="btn btn-primary" data-toggle="modal" data-target="#addCategorieModal">Ajouter Catégorie</button>
+
+                <table class="table mt-3">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for categorie in categories %}
+                        <tr>
+                            <td>{{ categorie.nom }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-8">
+                <h1>Stock List</h1>
+                <button class="btn btn-primary" data-toggle="modal" data-target="#addStockModal">Ajouter Stock</button>
+
+                <table class="table mt-3">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Catégorie</th>
+                            <th>Quantité</th>
+                            <th>Unité</th>
+                            <th>Date d'Achat</th>
+                            <th>Prix Unitaire</th>
+                            <th>Fournisseur</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stock in stocks %}
+                        <tr>
+                            <td>{{ stock.nom }}</td>
+                            <td>{{ stock.categorie }}</td>
+                            <td>{{ stock.quantite }}</td>
+                            <td>{{ stock.unite }}</td>
+                            <td>{{ stock.date_achat }}</td>
+                            <td>{{ stock.prix_unitaire }}</td>
+                            <td>{{ stock.fournisseur }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="addStockModal" tabindex="-1" role="dialog" aria-labelledby="addStockModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addStockModalLabel">Ajouter Stock</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="addStockForm" method="post" action="{% url 'add_stock' %}">
+                        {% csrf_token %}
+                        {{ stock_form.as_p }}
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                            <button type="submit" class="btn btn-primary">Ajouter</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addCategorieModal" tabindex="-1" role="dialog" aria-labelledby="addCategorieModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addCategorieModalLabel">Ajouter Catégorie</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCategorieForm" method="post" action="{% url 'add_categorie' %}">
+                        {% csrf_token %}
+                        {{ categorie_form.as_p }}
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                            <button type="submit" class="btn btn-primary">Ajouter</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Unité Modal -->
+<div class="modal fade" id="manageUniteModal" tabindex="-1" role="dialog" aria-labelledby="manageUniteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="manageUniteModalLabel">Gérer les Unités de Mesure</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>Unité de Mesure</h4>
+                        <div id="uniteTable">
+                            {% include 'achat_approvisionnement/unite_table.html' %}
+                        </div>
+                        <button id="deleteUnitesBtn" class="btn btn-danger mt-3">Supprimer les unités sélectionnées</button>
+                    </div>
+                    <div class="col-md-6">
+                        <h4>Ajouter Unité de Mesure</h4>
+                        <form id="addUniteForm" method="post" action="{% url 'add_unite' %}">
+                            {% csrf_token %}
+                            {{ unite_form.as_p }}
+                            <div id="uniteFormError" class="alert alert-danger" style="display: none;"></div>
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                            <button type="submit" class="btn btn-primary">Ajouter</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+{% endblock %}
+
+{% block scripts %}
+    <script>
+    $(document).ready(function(){
+        $('#addStockModal, #addCategorieModal, #manageUniteModal').on('hidden.bs.modal', function () {
+            $(this).find('form').trigger('reset');
+            $('#uniteFormError').hide();
+        });
+</script>
+
+{% endblock %}
+
+

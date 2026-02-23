@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+{% load custom_filters %}
+
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Formulaire d'inscription">
+    <meta name="author" content="Colorlib">
+    <meta name="keywords" content="Formulaire d'inscription">
+
+    <title>Inscription</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" media="all">
+    <!-- Custom CSS -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ece9e6, #ffffff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 900px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            background-color: #fff;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .card-body {
+            padding: 50px;
+        }
+
+        h1,
+        .app-name {
+            font-weight: 600;
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            -webkit-background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            text-align: center;
+        }
+
+        .app-name {
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+        }
+
+        h3 {
+            color: #6a11cb;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            border: none;
+            border-radius: 30px;
+            padding: 15px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #2575fc, #6a11cb);
+            transform: translateY(-3px);
+        }
+
+        .floating-label-group {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .floating-label {
+            position: absolute;
+            pointer-events: none;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: 0.2s ease all;
+            opacity: 0.5;
+            font-size: 16px;
+        }
+
+        .floating-input {
+            border-radius: 10px;
+            border: 1px solid #ced4da;
+            padding: 20px 20px 20px 15px;
+            width: 100%;
+            box-shadow: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-size: 16px;
+        }
+
+        .floating-input:focus {
+            border-color: #6a11cb;
+            box-shadow: 0 0 5px rgba(106, 17, 203, 0.3);
+        }
+
+        .floating-input:focus~.floating-label,
+        .floating-input:not(:placeholder-shown)~.floating-label {
+            top: -10px;
+            left: 10px;
+            font-size: 12px;
+            opacity: 1;
+            background: #fff;
+            padding: 0 5px;
+        }
+
+        .form-row {
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group:after {
+            content: '';
+            display: block;
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: #6a11cb;
+            left: 0;
+            top: 0;
+            transition: transform 0.3s ease;
+            transform: scaleY(0);
+        }
+
+        .form-group input:focus~.floating-label,
+        .form-group input:focus+.form-group:after,
+        .form-group input:not(:placeholder-shown)~.floating-label,
+        .form-group input:not(:placeholder-shown)+.form-group:after {
+            transform: scaleY(1);
+        }
+
+        /* Hide help texts */
+        .helptext {
+            display: none;
+        }
+
+        /* French labels */
+        .form-group label[for="id_username"]::before {
+            content: "Nom d'utilisateur :";
+        }
+
+        .form-group label[for="id_password1"]::before {
+            content: "Mot de passe :";
+        }
+
+        .form-group label[for="id_password2"]::before {
+            content: "Confirmez le mot de passe :";
+        }
+
+        .form-group label[for="id_email"]::before {
+            content: "Email :";
+        }
+
+        .form-group label[for="id_name"]::before {
+            content: "Nom de la ferme :";
+        }
+
+        .form-group label[for="id_ville"]::before {
+            content: "Ville :";
+        }
+
+        .form-group label[for="id_quartier"]::before {
+            content: "Quartier :";
+        }
+
+        .form-group label[for="id_contact_de_la_ferme"]::before {
+            content: "Contact de la ferme :";
+        }
+
+        .delimiter {
+            border-top: 2px solid #6a11cb;
+            margin: 40px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-lg">
+                    <div class="card-body">
+                        <h1 class="mb-4">Inscription du Directeur et Enregistrement de la Ferme</h1>
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="form-row">
+                                <div class="col-md-6">
+                                    <h3>Enregistrement de l'utilisateur</h3>
+                                    <div class="form-group">
+                                        {{ user_form.username }}
+                                    </div>
+                                    <div class="form-group">
+                                        {{ user_form.password1 }}
+                                    </div>
+                                    <div class="form-group">
+                                        {{ user_form.password2 }}
+                                    </div>
+                                    <div class="form-group">
+                                        {{ user_form.email }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h3>Enregistrement de la ferme</h3>
+                                    <div class="form-group">
+                                        {{ farm_form.name }}
+                                    </div>
+                                    <div class="form-group">
+                                        {{ farm_form.ville }}
+                                    </div>
+                                    <div class="form-group">
+                                        {{ farm_form.quartier }}
+                                    </div>
+                                    <div class="form-group">
+                                        {{ farm_form.contact_de_la_ferme }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="delimiter"></div>
+                            <button type="submit" class="btn btn-primary btn-block">S'inscrire</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+
+</html>

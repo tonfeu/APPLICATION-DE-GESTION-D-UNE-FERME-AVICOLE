@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Journalisation du service production{% endblock %}
+
+
+{% block content %}
+<form method="post" action="{% url 'journal-detail' %}" class="mt-4">
+    {% csrf_token %}
+    <div class="mb-4">
+        <label for="date" class="form-label">Date:</label>
+        <input type="date" id="date" name="date" class="form-control" value="{{ today_date|date:'Y-m-d' }}">
+    </div>
+    <button type="submit" class="btn btn-primary">Obtenir</button>
+</form>
+{% endblock %}

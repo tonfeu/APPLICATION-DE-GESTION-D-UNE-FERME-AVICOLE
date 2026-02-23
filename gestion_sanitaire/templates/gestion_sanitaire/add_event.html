@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Ajouter un Événement{% endblock %}
+{% block content %}
+<div>
+    <h1>Ajouter une intervention</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Ajouter</button>
+    </form>
+</div>
+{% endblock %}

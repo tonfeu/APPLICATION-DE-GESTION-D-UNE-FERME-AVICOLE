@@ -1,0 +1,148 @@
+<!-- create_client.html -->
+{% extends 'base1.html' %}
+{% load custom_filters %}
+{% block styles %}
+<style>
+    .main-content-bg {
+        background-color: #f9f9f9;
+        padding: 35px;
+        padding-top: 3px;
+    }
+    .contain {
+        background-color: #ffffff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .form-control:focus {
+        box-shadow: none;
+        border-color: #ced4da;
+    }
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+    .btn-primary:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+    }
+    .modal-content {
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content-bg">
+    <div class="contain container mt-5">
+        <h2 class="text-center mb-4">Créer un Nouveau Client</h2>
+        <form id="clientForm" method="post" action="{% url 'create_client' %}">
+            {% csrf_token %}
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="id_nom" class="form-label">Nom</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        </div>
+                        {{ form.nom|add_class:"form-control" }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="id_prenom" class="form-label">Prénom</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        </div>
+                        {{ form.prenom|add_class:"form-control" }}
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="id_adresse_ville" class="form-label">Ville</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-city"></i></span>
+                        </div>
+                        {{ form.adresse_ville|add_class:"form-control" }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="id_adresse_quartier" class="form-label">Quartier</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-home"></i></span>
+                        </div>
+                        {{ form.adresse_quartier|add_class:"form-control" }}
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="id_contact_whatsapp" class="form-label">Contact WhatsApp</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                        </div>
+                        {{ form.contact_whatsapp|add_class:"form-control" }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="id_type_client" class="form-label">Type de Client</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-id-badge"></i></span>
+                        </div>
+                        {{ form.type_client|add_class:"form-control" }}
+                    </div>
+                </div>
+            </div>
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal de succès -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-body">
+                Le client a été enregistré avec succès.
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('#clientForm').on('submit', function(e) {
+            e.preventDefault();
+            $.ajax({
+                type: 'POST',
+                url: $(this).attr('action'),
+                data: $(this).serialize(),
+                success: function(response) {
+                    if (response.status === 'success') {
+                        $('#successModal').modal('show');
+                        $('#clientForm')[0].reset();
+                    } else {
+                        alert('Erreur lors de l\'enregistrement du client.');
+                    }
+                },
+                error: function(response) {
+                    alert('Erreur lors de l\'enregistrement du client.');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,220 @@
+
+{% extends 'base.html' %}
+{% block title %}Liste des enclos{% endblock %}
+{% block styles %}
+<style>
+    .main-content-bg {
+        background-color: #f3f3f3; /* Gris clair */
+        padding: 0 ; /* Optionnel, pour un peu d'espacement */
+    }
+    .modal-backdrop {
+        background-color: #000;
+        opacity: 0.3
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="main-content-bg">
+<div class="container-fluid mt-3" style="overflow-x: hidden;">
+    <div class="row" style="overflow-x: hidden;">
+        <div class="col-12">
+            <div class="card" style="overflow-x: hidden;">
+                <div class="card-body">
+                    <h4 class="card-title">Liste des enclos</h4>
+                    <div class="table-responsive">
+                        <!-- Modal -->
+                        <div class="modal fade bd-example-modal-lg " tabindex="-1" role="dialog" aria-hidden="true">
+                                <div class="modal-dialog modal-lg ">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Créer un nouvel enclos</h5>
+                                            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form method="post" action="{% url 'creer_enclos' %}">
+                                                {% csrf_token %}
+                                                <h4>Entrez les informations sur l'enclos</h4>
+                                                <hr width="100%" class="pt-1" size="3" style="background-color: blue;" noshade>
+                                                <div class="row">
+                                                    <div class="col-lg-6">
+                                                        <div class="form-group">
+                                                            <input style="background-color: #f3f6f9;" type="text" name="indicatif" class="form-control" placeholder="Indicatif">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-6">
+                                                        <div class="form-group">
+                                                            <input style="background-color: #f3f6f9;" type="text" name="description" class="form-control" placeholder="Description">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-6">
+                                                        <div class="form-group">
+                                                            <input style="background-color: #f3f6f9;" type="number" name="superficie" class="form-control" placeholder="Superficie en m2">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-6">
+                                                        <div class="form-check">
+                                                            <input style="background-color: #f3f6f9;" class="form-check-input" type="checkbox" name="espacequarantaine">
+                                                            <label class="form-check-label">Quarantaine</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="reset" class="btn mb-1 btn-danger" data-dismiss="modal">Abandonner <span class="btn-icon-right"><i class="fa fa-close"></i></span></button>
+                                                    <button type="submit" class="btn mb-1 btn-success">Valider <span class="btn-icon-right"><i class="fa fa-check"></i></span></button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                            </div>
+                        </div>
+                        <div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-hidden="true">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Modifier l'enclos</h5>
+                                            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form id="editForm" method="post" action="{% url 'modifier_enclos' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" id="edit-id" name="id">
+                                                <h4>Modifier les informations de l'enclos</h4>
+                                                <hr width="100%" class="pt-1" size="3" style="background-color: blue;" noshade>
+                                                <div class="row">
+                                                    <div class="col-lg-6">
+                                                        <div class="form-group">
+                                                            <input id="edit-indicatif" style="background-color: #f3f6f9;" type="text" name="indicatif" class="form-control" placeholder="Indicatif">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-6">
+                                                        <div class="form-group">
+                                                            <input id="edit-description" style="background-color: #f3f6f9;" type="text" name="description" class="form-control" placeholder="Description">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-6">
+                                                        <div class="form-group">
+                                                            <input id="edit-superficie" style="background-color: #f3f6f9;" type="number" name="superficie" class="form-control" placeholder="Superficie en m2">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-6">
+                                                        <div class="form-check">
+                                                            <input id="edit-espacequarantaine" style="background-color: #f3f6f9;" class="form-check-input" type="checkbox" name="espacequarantaine">
+                                                            <label class="form-check-label">Quarantaine</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="reset" class="btn mb-1 btn-danger" data-dismiss="modal">Abandonner <span class="btn-icon-right"><i class="fa fa-close"></i></span></button>
+                                                    <button type="submit" class="btn mb-1 btn-success">Valider <span class="btn-icon-right"><i class="fa fa-check"></i></span></button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <div class="row mb-3">
+                                <div class="col-6">
+                                    <button title="supprimer" id="deleteButton" class="btn btn-danger" disabled>Supprimer</button>
+                                </div>
+                                <div class="col-6 d-flex justify-content-end">
+                                    <button title="Ajouter un enclos" type="button" class="btn btn-primary" data-toggle="modal" data-target=".bd-example-modal-lg">
+                                        <i class="fa fa-plus-square" aria-hidden="true"></i> Nouvel enclos
+                                    </button>
+                                </div>
+                            </div>
+                            <form id="deleteForm" method="post" action="{% url 'supprimer_enclos' %}">
+                                {% csrf_token %}
+                                <table id="example" class="table display select" cellspacing="0" width="100%">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" id="selectAll" title="tout selectionner"></th>
+                                            <th>Indicatif</th>
+                                            <th>Description</th>
+                                            <th>Superficie</th>
+                                            <th>Quarantaine</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for enclos in enclos_list %}
+                                        <tr>
+                                    <td><input type="checkbox" name="selected_enclos" value="{{ enclos.id }}"></td>
+                                    <td>{{ enclos.indicatif }}</td>
+                                    <td>{{ enclos.description }}</td>
+                                    <td>{{ enclos.superficie }} m²</td>
+                                    <td>
+                                        {% if enclos.espacequarantaine %}
+                                        <span class="btn-icon-center text-success fa-lg"><i class="fa fa-check"></i></span>
+                                        {% else %}
+                                        <span class="btn-icon-center text-danger fa-lg"><i class="fa fa-close"></i></span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="#" class="text-success fa-lg editButton" data-toggle="modal" data-target="#editModal" data-id="{{ enclos.id }}" data-indicatif="{{ enclos.indicatif }}" data-description="{{ enclos.description }}" data-superficie="{{ enclos.superficie }}" data-espacequarantaine="{{ enclos.espacequarantaine }}">
+                                            <i class="fa fa-pencil-square pr-3" aria-hidden="true" title="Modifier"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    $(document).ready(function () {
+        var table = $('#example').DataTable();
+
+        $('#example tbody').on('click', 'input[type="checkbox"]', function () {
+            var row = $(this).closest('tr');
+            if (this.checked) {
+                row.addClass('selected');
+            } else {
+                row.removeClass('selected');
+            }
+            updateButtonStates();
+        });
+
+        $('#selectAll').on('click', function () {
+            var isChecked = this.checked;
+            $('#example tbody input[type="checkbox"]').prop('checked', isChecked);
+            $('#example tbody tr').toggleClass('selected', isChecked);
+            updateButtonStates();
+        });
+
+        $('#example').on('page.dt', function () {
+            $('#selectAll').prop('checked', false);
+            $('#deleteButton').prop('disabled', true);
+        });
+
+        $('#deleteButton').on('click', function() {
+            $('#deleteForm').submit();
+        });
+
+        function updateButtonStates() {
+            var selectedRows = table.rows('.selected').data().length;
+            $('#deleteButton').prop('disabled', selectedRows === 0);
+        }
+
+        $('.editButton').on('click', function() {
+            var id = $(this).data('id');
+            var indicatif = $(this).data('indicatif');
+            var description = $(this).data('description');
+            var superficie = $(this).data('superficie');
+            var espacequarantaine = $(this).data('espacequarantaine');
+
+            $('#edit-id').val(id);
+            $('#edit-indicatif').val(indicatif);
+            $('#edit-description').val(description);
+            $('#edit-superficie').val(superficie);
+            $('#edit-espacequarantaine').prop('checked', espacequarantaine);
+        });
+    });
+</script>
+{% endblock %}

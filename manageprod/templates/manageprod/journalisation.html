@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block title %}Journalisation du service production{% endblock %}
+
+{% block styles %}
+<style>
+    .main-content-bg {
+        background-color: #f3f3f3; /* Gris clair */
+        padding: 20px;
+        border-radius: 10px; /* Coins arrondis */
+        box-shadow: 0 0 10px rgba(0,0,0,0.1); /* Ombre légère */
+    }
+    .modal-backdrop {
+        background-color: #000;
+        opacity: 0.3;
+    }
+    .form-control {
+        box-shadow: none; /* Remove default box shadow */
+    }
+    .form-control:focus {
+        outline: none; /* Remove outline on focus */
+        box-shadow: none; /* Remove box shadow on focus */
+    }
+    .alert-success {
+        color: #155724;
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+        position: relative;
+        padding: .75rem 1.25rem .75rem 3rem;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        border-radius: .25rem;
+    }
+    .alert-success i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+    .card-body h2,
+    .card-body h4,
+    .card-body label {
+        color: #003366; /* Bleu sombre */
+    }
+    .row.mb-4 > .col-md-4, .row.mb-4 > .col-md-6, .row.mb-4 > .col-md-8 {
+        padding: 20px;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.3); /* Léger ombrage */
+        border-radius: 30px;
+        background-color: #fff; /* Fond blanc pour les colonnes */
+    }
+    .consommation{
+        padding: 30px;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.3); /* Léger ombrage */
+        border-radius: 30px;
+        background-color: #fff; /* Fond blanc pour les colonnes */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content-bg">
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h2>Journalisation du service production</h2>
+                        <button class="btn btn-secondary mb-3">
+                            <a href="{% url 'journal-list' %}" class="text-white text-decoration-none">Fiches journalieres</a>
+                        </button>
+                        <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="row mb-3">
+                            <div class="col-md-4 mb-4">
+                                <label for="date" class="form-label">Date:</label>
+                                <input type="date" id="date" name="date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="groupepou" class="form-label">Groupe de poule:</label>
+                                <select id="groupepou" name="groupepou" class="form-control">
+                                    <option value="" selected disabled class="text-secondary">Sélectionnez un groupe de poule</option>
+                                    {% for groupe in groupes %}
+                                        <option value="{{ groupe.id }}">{{ groupe.indicatif }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <h4>Eclosion</h4>
+                                {{ eclosion_form }}
+                            </div>
+                            <div class="col-md-4">
+                                <h4>Ponte</h4>
+                                {{ ponte_form }}
+                            </div>
+                            <div class="col-md-4">
+                                <h4>Mortalité</h4>
+                                {{ mortalite_form }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <h4>Croissance</h4>
+                                {{ croissance_form }}
+                            </div>
+                            <div class="col-md-8">
+                                <h4>Activités Quotidiennes</h4>
+                                {{ actquot_form }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h4>Vaccin / Traitement</h4>
+                                {{ historiqueVaccinTraitement_form }}
+                            </div>
+                            <div class="col-md-6">
+                                <h4>Visite veterinaire</h4>
+                                {{ visiteVeterinaire_form }}
+                            </div>
+                        </div>
+                            <div class="consommation">
+                        <h4>Consommation des produits en stock</h4>
+                        <div class="mb-4">
+                            <table class="table table-bordered">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Produit en stock</th>
+                                        <th>Quantité</th>
+                                        <th>Unité</th>
+                                        <th>Commentaire</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for stock in stocks %}
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" id="stock_{{ stock.id }}" name="stock_{{ stock.id }}" value="{{ stock.id }}">
+                                                <label for="stock_{{ stock.id }}">{{ stock.nom }}</label>
+                                            </td>
+                                            <td>
+                                                <input type="number" name="quantite_{{ stock.id }}" min="0" class="form-control">
+                                            </td>
+                                            <td>
+                                                {{ stock.unite.abbreviation }}
+                                                <input type="hidden" name="unite_{{ stock.id }}" value="{{ stock.unite.id }}">
+                                            </td>
+                                            <td>
+                                                <input type="text" name="commentaire_{{ stock.id }}" class="form-control">
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                            </div>
+                        <div class="mt-4 text-center">
+                        <button type="submit" class="btn btn-primary ">Soumettre</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function () {
+        // JavaScript spécifique si nécessaire
+    });
+</script>
+{% endblock %}

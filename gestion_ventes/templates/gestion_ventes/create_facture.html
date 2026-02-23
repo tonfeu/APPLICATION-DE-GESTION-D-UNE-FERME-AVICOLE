@@ -1,0 +1,200 @@
+{% extends 'base1.html' %}
+
+{% block styles %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Include Select2 CSS and JS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+  .main-content-bg {
+        background-color: #f9f9f9;
+        padding: 35px;
+    }
+    .contain {
+        background-color: #ffffff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .bordure {
+        border-radius: 10px;
+    }
+    .alert {
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+
+    .alert-danger {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+        margin-top: 10px;
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content-bg" style="background-color: #f8f9fa;">
+  <div class="contain">
+    <h1 class="text-capitalize text-center bordure mx-10 bg-dark text-white">Nouvelle facture</h1>
+    <br>
+      {% if messages %}
+            <div>
+                {% for message in messages %}
+                {% if message.tags %}
+                    <a href="{% url 'facture_list' %}"> <div class="alert alert-{{ message.tags }}">
+                         {{ message }}
+                    </div> </a>
+                {% else %}
+                <div class="alert alert-danger">
+                        {{ message }}
+                    </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group col-md-12">
+                <label for="client">Client</label>
+                <select name="client" class="form-control" id="client">
+                    <option value="" selected disabled>Choisissez un client...</option>
+                    {% for client in clients %}
+                        <option value="{{ client.id }}">{{ client.nom }} {{ client.prenom }} - {{ client.type_client }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div id="wrapper">
+            <div class="form-row">
+                <div class="form-group col-md-3">
+                    <label for="produit-1">#1 Nom de l'article</label>
+                    <select name="produit-1" class="form-control" id="produit-1" onchange="getTotal(this.id)">
+                        <option value="" selected disabled>Choisissez un produit...</option>
+                        {% for pretavendre in produits %}
+                        <option value="{{ pretavendre.id }}">
+                            {% if pretavendre.conditionnement %}
+                            {{ pretavendre.get_name }} - {{ pretavendre.quantite }} ( {{ pretavendre.conditionnement }} )
+                            {% else %}
+                            {{ pretavendre.get_name }} - {{ pretavendre.quantite }}
+                            {% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group col-md-2">
+                    <label for="qty-1">Quantité</label>
+                    <input required name="qty-1" type="number" min="1" step="0.1" oninput="getTotal(this.id)" class="form-control" id="qty-1">
+                </div>
+                <div class="form-group col-md-2">
+                    <label for="unit-1">Prix Unitaire</label>
+                    <input required name="unit-1" type="number" min="1" step="0.1" oninput="getTotal(this.id)" class="form-control" id="unit-1">
+                </div>
+                <div class="form-group col-md-3">
+                    <label for="total-a-1">Total</label>
+                    <input required name="total-a-1" type="number" min="1" step="0.1" readonly class="form-control" id="total-a-1">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-12">
+                <label for="total">Total</label>
+                <input type="number" value="0" step="0.1" name="total" readonly class="form-control" id="total">
+            </div>
+        </div>
+
+        <div class="form-check">
+            <input class="form-check-input" name="paid" type="checkbox" value="True" id="defaultCheck1">
+            <label class="form-check-label" for="defaultCheck1">Crédit</label>
+        </div>
+        <br><br><br>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </form>
+
+    <br><br>
+    <div class="row">
+        <button id="btn-add" onclick="Add()" class="btn btn-outline-warning w-50 col-md-6">Ajouter une nouvelle ligne d'article</button>
+        <button id="btn-remove" onclick="remove()" class="btn btn-outline-danger w-50 col-md-6">Supprimer la dernière ligne d'article</button>
+    </div>
+    <br><br><br><br>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+
+<script type="text/javascript">
+    Add = function() {
+        let number = $('#wrapper').children().length + 1;
+        let formAdd = `
+        <div class="form-row">
+            <div class="form-group col-md-3">
+                <label for="produit-${number}">#${number} Nom de l'article</label>
+                <select name="produit-${number}" class="form-control" id="produit-${number}" onchange="getTotal(this.id)">
+                    <option>Choisissez un produit...</option>
+                    {% for pretavendre in produits %}
+                    <option value="{{ pretavendre.id }}">
+                        {% if pretavendre.conditionnement %}
+                        {{ pretavendre.get_name }} ({{ pretavendre.conditionnement }})
+                        {% else %}
+                        {{ pretavendre.get_name }}
+                        {% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group col-md-2">
+                <label for="qty-${number}">Quantité</label>
+                <input required name="qty-${number}" type="number" min="1" step="0.1" oninput="getTotal(this.id)" class="form-control" id="qty-${number}">
+            </div>
+            <div class="form-group col-md-2">
+                <label for="unit-${number}">Prix Unitaire</label>
+                <input required name="unit-${number}" type="number" min="1" step="0.1" oninput="getTotal(this.id)" class="form-control" id="unit-${number}">
+            </div>
+            <div class="form-group col-md-3">
+                <label for="total-a-${number}">Total</label>
+                <input required name="total-a-${number}" type="number" min="1" step="0.1" readonly class="form-control" id="total-a-${number}">
+            </div>
+        </div>`;
+        $("#wrapper:last").append(formAdd);
+    }
+
+    remove = function() {
+        let num = $('#wrapper').children().length;
+        if (num > 1) {  // Ensure at least one product line remains
+            let idQty = `#qty-${num}`;
+            let unitId = `#unit-${num}`;
+            let totalLine = parseFloat($(idQty).val()) * parseFloat($(unitId).val()) || 0;
+            let currentTotal = parseFloat($('#total').val()) || 0;
+            $('#total').val(currentTotal - totalLine);
+            $("#wrapper").children().last().remove();
+        }
+    }
+
+    function getTotal(id) {
+        let articleId = id.split('-')[1];
+        let idQty = `#qty-${articleId}`;
+        let unitId = `#unit-${articleId}`;
+        let totalIdLine = `#total-a-${articleId}`;
+
+        let qty = parseFloat($(idQty).val()) || 0;
+        let unitPrice = parseFloat($(unitId).val()) || 0;
+        let totalLine = qty * unitPrice;
+
+        $(totalIdLine).val(totalLine.toFixed(2));
+
+        let sum = 0;
+        $('#wrapper').children().each(function() {
+            let qty = parseFloat($(this).find(`[id^="qty-"]`).val()) || 0;
+            let unit = parseFloat($(this).find(`[id^="unit-"]`).val()) || 0;
+            sum += qty * unit;
+        });
+        $('#total').val(sum.toFixed(2));
+    }
+</script>
+
+{% endblock %}

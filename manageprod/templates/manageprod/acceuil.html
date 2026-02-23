@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}Accueil{% endblock %}
+{% block styles %}
+<style>
+.gradient-1 {
+    background: linear-gradient(10deg, #1e3c72, #2a5298);
+}
+.gradient-2 {
+    background: linear-gradient(45deg, #28a745, #218838);
+}
+.gradient-3 {
+    background: linear-gradient(45deg, #dc3545, #c82333);
+}
+
+.card {
+    margin-bottom: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: none;
+}
+
+.card .card-body {
+    padding: 20px;
+}
+
+.card-title {
+    margin-bottom: 15px;
+}
+
+.display-5 {
+    font-size: 3rem;
+    opacity: 0.5;
+}
+
+    .main-content-bg {
+        background-color: #ffffff; /* Gris clair */
+        padding: 20px;
+        margin: 30px;
+        border-radius: 10px; /* Coins arrondis */
+        box-shadow: 0 0 10px rgba(0,0,0,0.1); /* Ombre légère */
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="main-content-bg">
+<div class="container">
+    <h2 class="my-4">Tableau de Bord - Production/Santé</h2>
+
+    <div class="row">
+        <div class="col-lg-4 col-sm-6">
+            <div class="card gradient-4">
+                <div class="card-body">
+                <h3 class="card-title text-white">Enclos Non Occupés</h3>
+                <div class="d-inline-block">
+                    <h2 class="text-white">{{ count_unoccupied() }}</h2>
+                    <p class="text-white mb-0">Enclos disponibles</p>
+                </div>
+                <span class="float-right display-5 opacity-5"><i class="fa fa-solid fa-cubes menu-icon"></i></span>
+            </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-sm-6">
+            <div class="card gradient-9">
+                <div class="card-body">
+                    <h3 class="card-title text-white">Bandes de poulet</h3>
+                    <div class="d-inline-block">
+                        <h2 class="text-white">{{ groupepou_count }}</h2>
+                        <p class="text-white mb-0">Bandes enregistrées</p>
+                    </div>
+                    <span class="float-right display-5 opacity-5"><i class="fa fa-feather"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-sm-6">
+            <div class="card gradient-3">
+                <div class="card-body">
+                    <h3 class="card-title text-white">Total de morts pour ce mois</h3>
+                    <div class="d-inline-block">
+                        <h2 class="text-white">{{ total_morts_ce_mois }}</h2>
+                        <p class="text-white mb-0">Mortalité</p>
+                    </div>
+                    <span class="float-right display-5 opacity-5"><i class="fa fa-skull"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="row">
+    <div class="col-lg-6">
+    <div class="card mb-4">
+        <div class="card-header">Évolution de la Croissance</div>
+        <div class="card-body">
+            <canvas id="growthChart"></canvas>
+            <p class="mt-3">Poids moyen: {{ poids_moyen }} kg</p>
+        </div>
+    </div>
+        </div>
+<div class="col-lg-6">
+    <div class="card mb-4">
+        <div class="card-header">Eclosion et Ponte</div>
+        <div class="card-body">
+            <canvas id="hatchEggChart"></canvas>
+            <p class="mt-3">Taux d'éclosion: {{ taux_eclosion }}%</p>
+            <p>Quantité moyenne d'oeufs par semaine: {{ quantite_moyenne_oeufs }}</p>
+        </div>
+    </div>
+    </div>
+</div>
+    </div>
+</div>
+{% endblock %}
+
+<!--{% block scripts %}-->
+<!--<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
+<!--<script>-->
+<!--    var ctxHatchEgg = document.getElementById('hatchEggChart').getContext('2d');-->
+<!--    var hatchEggChart = new Chart(ctxHatchEgg, {-->
+<!--        type: 'bar',-->
+<!--        data: {-->
+<!--            labels: {{ hatch_egg_dates | safe }},-->
+<!--            datasets: [-->
+<!--                {-->
+<!--                    label: 'Eclosion',-->
+<!--                    data: {{ hatch_quantities | safe }},-->
+<!--                    backgroundColor: 'rgba(54, 162, 235, 0.5)',-->
+<!--                    borderColor: 'rgba(54, 162, 235, 1)',-->
+<!--                    borderWidth: 1-->
+<!--                },-->
+<!--                {-->
+<!--                    label: 'Ponte',-->
+<!--                    data: {{ egg_quantities | safe }},-->
+<!--                    backgroundColor: 'rgba(255, 206, 86, 0.5)',-->
+<!--                    borderColor: 'rgba(255, 206, 86, 1)',-->
+<!--                    borderWidth: 1-->
+<!--                }-->
+<!--            ]-->
+<!--        },-->
+<!--        options: {-->
+<!--            responsive: true,-->
+<!--            scales: {-->
+<!--                y: {-->
+<!--                    beginAtZero: true-->
+<!--                }-->
+<!--            }-->
+<!--        }-->
+<!--    });-->
+
+<!--    var ctxGrowth = document.getElementById('growthChart').getContext('2d');-->
+<!--    var growthChart = new Chart(ctxGrowth, {-->
+<!--        type: 'line',-->
+<!--        data: {-->
+<!--            labels: {{ growth_dates | safe }},-->
+<!--            datasets: [-->
+<!--                {-->
+<!--                    label: 'Poids Moyen (kg)',-->
+<!--                    data: {{ growth_weights | safe }},-->
+<!--                    borderColor: 'rgba(75, 192, 192, 1)',-->
+<!--                    borderWidth: 2,-->
+<!--                    fill: false-->
+<!--                }-->
+<!--            ]-->
+<!--        },-->
+<!--        options: {-->
+<!--            responsive: true,-->
+<!--            scales: {-->
+<!--                y: {-->
+<!--                    beginAtZero: true-->
+<!--                }-->
+<!--            }-->
+<!--        }-->
+<!--    });-->
+<!--</script>-->
+<!--{% endblock %}-->

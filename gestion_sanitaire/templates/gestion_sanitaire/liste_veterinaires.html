@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block title %}Liste des vétérinaires{% endblock %}
+{% block content %}
+<div class="main-content-bg">
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Liste des vétérinaires</h4>
+                        <div class="table-responsive">
+                            <!-- Modal pour ajouter un vétérinaire -->
+                            <div class="modal fade" id="ajouterVeterinaireModal" tabindex="-1" role="dialog" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Ajouter un vétérinaire</h5>
+                                            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form method="post" action="{% url 'ajouter_veterinaire' %}">
+                                                {% csrf_token %}
+                                                <div class="form-group">
+                                                    <label for="nom">Nom</label>
+                                                    <input type="text" class="form-control" id="nom" name="nom" required>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="contact">Contact</label>
+                                                    <input type="text" class="form-control" id="contact" name="contact">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="specialisation">Spécialisation</label>
+                                                    <input type="text" class="form-control" id="specialisation" name="specialisation">
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-danger" data-dismiss="modal">Annuler</button>
+                                                    <button type="submit" class="btn btn-success">Ajouter</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal fade" id="editVeterinaireModal" tabindex="-1" role="dialog" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Modifier un vétérinaire</h5>
+                                            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form id="editForm" method="post" action="{% url 'modifier_veterinaire' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" id="edit-id" name="id">
+                                                <div class="form-group">
+                                                    <label for="edit-nom">Nom</label>
+                                                    <input type="text" class="form-control" id="edit-nom" name="nom" required>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="edit-contact">Contact</label>
+                                                    <input type="text" class="form-control" id="edit-contact" name="contact">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="edit-specialisation">Spécialisation</label>
+                                                    <input type="text" class="form-control" id="edit-specialisation" name="specialisation">
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-danger" data-dismiss="modal">Annuler</button>
+                                                    <button type="submit" class="btn btn-success">Modifier</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-6 d-flex justify-content-start">
+                                    <button id="deleteButton" class="btn btn-danger" disabled>Supprimer</button>
+                                </div>
+                                <div class="col-6 d-flex justify-content-end">
+                                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#ajouterVeterinaireModal">
+                                        <i class="fa fa-plus-square" aria-hidden="true"></i> Ajouter un vétérinaire
+                                    </button>
+                                </div>
+                            </div>
+
+                            <form id="deleteForm" method="post" action="{% url 'supprimer_veterinaire' %}">
+                                {% csrf_token %}
+                                <table id="example" class="table display select" cellspacing="0" width="100%">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" id="selectAll" title="tout selectionne"></th>
+                                            <th>Nom</th>
+                                            <th>Contact</th>
+                                            <th>Spécialisation</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for veterinaire in veterinaires %}
+                                        <tr>
+                                            <td><input type="checkbox" name="selected_veterinaire" value="{{ veterinaire.id }}"></td>
+                                            <td>{{ veterinaire.nom }}</td>
+                                            <td>{{ veterinaire.contact }}</td>
+                                            <td>{{ veterinaire.specialisation }}</td>
+                                            <td>
+                                                <a href="#" class="text-success fa-lg editButton" data-toggle="modal" data-target="#editVeterinaireModal" data-id="{{ veterinaire.id }}" data-nom="{{ veterinaire.nom }}" data-contact="{{ veterinaire.contact }}" data-specialisation="{{ veterinaire.specialisation }}">
+                                                    <i class="fa fa-pencil-square pr-3" aria-hidden="true" title="Modifier"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </form>
+
+                            <form id="deleteForm" method="post" action="{% url 'supprimer_veterinaire' %}">
+                                {% csrf_token %}
+                                <div class="modal fade" id="supprimerVeterinaireModal" tabindex="-1" role="dialog" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Supprimer un vétérinaire</h5>
+                                                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Êtes-vous sûr de vouloir supprimer ce vétérinaire?</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                                                <button type="submit" class="btn btn-danger">Supprimer</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function () {
+        var table = $('#example').DataTable();
+
+        $('#example tbody').on('click', 'input[type="checkbox"]', function () {
+            var row = $(this).closest('tr');
+            if (this.checked) {
+                row.addClass('selected');
+            } else {
+                row.removeClass('selected');
+            }
+            updateButtonStates();
+        });
+
+        $('#selectAll').on('click', function () {
+            var isChecked = this.checked;
+            $('#example tbody input[type="checkbox"]').prop('checked', isChecked);
+            $('#example tbody tr').toggleClass('selected', isChecked);
+            updateButtonStates();
+        });
+
+        $('#example').on('page.dt', function () {
+            $('#selectAll').prop('checked', false);
+            $('#deleteButton').prop('disabled', true);
+        });
+
+        $('#deleteButton').on('click', function() {
+            $('#deleteForm').submit();
+        });
+
+        function updateButtonStates() {
+            var selectedRows = table.rows('.selected').data().length;
+            $('#deleteButton').prop('disabled', selectedRows === 0);
+        }
+
+        $('.editButton').on('click', function() {
+            var id = $(this).data('id');
+            var nom = $(this).data('nom');
+            var contact = $(this).data('contact');
+            var specialisation = $(this).data('specialisation');
+
+            $('#edit-id').val(id);
+            $('#edit-nom').val(nom);
+            $('#edit-contact').val(contact);
+            $('#edit-specialisation').val(specialisation);
+        });
+    });
+</script>
+{% endblock %}

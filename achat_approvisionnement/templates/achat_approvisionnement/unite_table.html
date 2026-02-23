@@ -1,0 +1,23 @@
+
+<table class="table mt-3">
+    <thead>
+        <tr>
+            <th>
+                <input type="checkbox" id="select-all">
+            </th>
+            <th>Nom</th>
+            <th>Abbreviation</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for unite in unites %}
+        <tr>
+            <td>
+                <input type="checkbox" name="unite_ids" value="{{ unite.pk }}">
+            </td>
+            <td>{{ unite.nom }}</td>
+            <td>{{ unite.abbreviation }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

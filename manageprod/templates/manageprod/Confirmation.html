@@ -1,0 +1,29 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Avertissement : Une journalisation pour cette date existe déjà !</h2>
+    <p>Voulez-vous remplacer l'entrée existante ou annuler l'opération ?</p>
+    <form action="{% url 'journalisation' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="date" value="{{ date }}">
+        <input type="hidden" name="groupepou" value="{{ groupepou_id }}">
+        {% if existing_entries.ponte %}
+            <input type="hidden" name="replace_ponte" value="true">
+        {% endif %}
+        {% if existing_entries.eclosion %}
+            <input type="hidden" name="replace_eclosion" value="true">
+        {% endif %}
+        {% if existing_entries.mortalite %}
+            <input type="hidden" name="replace_mortalite" value="true">
+        {% endif %}
+        {% if existing_entries.croissance %}
+            <input type="hidden" name="replace_croissance" value="true">
+        {% endif %}
+        {% if existing_entries.actquot %}
+            <input type="hidden" name="replace_actquot" value="true">
+        {% endif %}
+        <button type="submit" name="replace" value="true">Modifier la journalisation</button>
+        <a href="{% url 'journalisation' %}">Annuler</a>
+    </form>
+{% endblock %}

@@ -1,0 +1,336 @@
+{% extends 'base1.html' %}
+
+{% block styles %}
+<style>
+    .main-content-bg {
+        background-color: #f9f9f9;
+        padding: 40px;
+        padding-top: 2px;
+    }
+    .contain {
+        background-color: #ffffff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .dataTables_filter input {
+        border: 1px solid #ccc;
+        padding: 5px;
+        border-radius: 4px;
+    }
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        border: 1px solid #ddd;
+        padding: 5px 10px;
+        margin-left: 2px;
+    }
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+        background-color: #ddd;
+        border: 1px solid #aaa;
+    }
+    .btn-actions {
+        margin-bottom: 10px;
+    }
+    .btn-actions .btn {
+        margin-right: 10px;
+    }
+    .selected-row {
+        background-color: #ffe0e0; /* Couleur de fond pour les lignes sélectionnées */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content-bg">
+    <div class="contain container mt-5">
+        <h2 class="text-center mb-4"><i class="fas fa-list"></i> Liste des Clients</h2>
+        <div class="btn-actions">
+            <button id="deleteBtn" class="btn btn-danger" disabled><i class="fas fa-trash"></i> Supprimer</button>
+        </div>
+        <table id="clientsTable" class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll"></th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Ville</th>
+                    <th>Quartier</th>
+                    <th>Contact WhatsApp</th>
+                    <th>Type de Client</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                <tr>
+                    <td><input type="checkbox" class="client-checkbox" data-id="{{ client.pk }}"></td>
+                    <td>{{ client.nom }}</td>
+                    <td>{{ client.prenom }}</td>
+                    <td>{{ client.adresse_ville }}</td>
+                    <td>{{ client.adresse_quartier }}</td>
+                    <td>{{ client.contact_whatsapp }}</td>
+                    <td>{{ client.get_type_client_display }}</td>
+                    <td>
+                        <button type="button" class="btn btn-warning btn-sm" onclick="openModifyModal('{{ client.pk }}')">
+                            <i class="fas fa-edit" aria-hidden="true"></i> Modifier
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" role="dialog" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmation de suppression</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Êtes-vous sûr de vouloir supprimer les clients sélectionnés ?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal for editing client -->
+<div class="modal fade" id="editClientModal" tabindex="-1" role="dialog" aria-labelledby="editClientModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editClientModalLabel">Modifier Client</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editClientForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="clientId">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="nom">Nom</label>
+                        <input type="text" class="form-control" id="nom" name="nom">
+                    </div>
+                        </div>
+                        <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="prenom">Prénom</label>
+                        <input type="text" class="form-control" id="prenom" name="prenom">
+                    </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="adresse_ville">Ville</label>
+                        <input type="text" class="form-control" id="adresse_ville" name="adresse_ville">
+                    </div>
+                        </div>
+                        <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="adresse_quartier">Quartier</label>
+                        <input type="text" class="form-control" id="adresse_quartier" name="adresse_quartier">
+                    </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="contact_whatsapp">Contact WhatsApp</label>
+                        <input type="text" class="form-control" id="contact_whatsapp" name="contact_whatsapp">
+                    </div>
+                    <div class="form-group">
+                        <label for="type_client">Type de Client</label>
+                        <select class="form-control" id="type_client" name="type_client">
+                            <option value="particulier">Particulier</option>
+                            <option value="entreprise">Entreprise</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-primary" id="saveChangesBtn">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body">
+                Le client a été modifié avec succès.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    $(document).ready(function() {
+        var table = $('#clientsTable').DataTable({
+            "paging": true,
+            "lengthChange": true,
+            "searching": true,
+            "ordering": false,
+            "info": true,
+            "autoWidth": false,
+            "responsive": true,
+            "language": {
+                "decimal": "",
+                "emptyTable": "Aucune donnée disponible dans le tableau",
+                "info": "Affichage de _START_ à _END_ sur _TOTAL_ entrées",
+                "infoEmpty": "Affichage de 0 à 0 sur 0 entrée",
+                "infoFiltered": "(filtré à partir de _MAX_ entrées totales)",
+                "lengthMenu": "Afficher _MENU_ entrées",
+                "loadingRecords": "Chargement...",
+                "processing": "Traitement...",
+                "search": "Rechercher:",
+                "zeroRecords": "Aucun enregistrement correspondant trouvé",
+                "paginate": {
+                    "first": "Premier",
+                    "last": "Dernier",
+                    "next": "Suivant",
+                    "previous": "Précédent"
+                },
+                "aria": {
+                    "sortAscending": ": activer pour trier la colonne par ordre croissant",
+                    "sortDescending": ": activer pour trier la colonne par ordre décroissant"
+                }
+            }
+        });
+
+        $('#selectAll').on('click', function() {
+            var rows = table.rows({ 'search': 'applied' }).nodes();
+            $('input[type="checkbox"]', rows).prop('checked', this.checked);
+            toggleDeleteButton();
+            $('tr', rows).toggleClass('selected-row', this.checked);
+        });
+
+        $('#clientsTable tbody').on('change', 'input[type="checkbox"]', function() {
+            if (!this.checked) {
+                var el = $('#selectAll').get(0);
+                if (el && el.checked && ('indeterminate' in el)) {
+                    el.indeterminate = true;
+                }
+            }
+            toggleDeleteButton();
+            $(this).closest('tr').toggleClass('selected-row', this.checked);
+        });
+
+        function toggleDeleteButton() {
+            var selected = $('.client-checkbox:checked').length > 0;
+            $('#deleteBtn').prop('disabled', !selected);
+        }
+
+        $('#deleteBtn').on('click', function() {
+            $('#confirmDeleteModal').modal('show');
+        });
+
+        $('#confirmDelete').on('click', function() {
+            var ids = [];
+            $('.client-checkbox:checked').each(function() {
+                ids.push($(this).data('id'));
+            });
+
+            if (ids.length > 0) {
+                $.ajax({
+                    url: '{% url "delete_clients" %}', // Remplacez par l'URL correcte pour la suppression
+                    method: 'POST',
+                    data: {
+                        'ids': ids,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function(response) {
+                        location.reload();
+                    },
+                    error: function(response) {
+                        alert('Une erreur s\'est produite lors de la suppression des clients.');
+                    }
+                });
+            }
+        });
+
+        // Fonction pour ouvrir le modal de modification avec les données du client
+        window.openModifyModal = function(clientId) {
+            $.ajax({
+                url: '{% url "get_client_details" %}', // URL pour obtenir les détails du client
+                method: 'GET',
+                data: {
+                    'id': clientId
+                },
+                success: function(response) {
+                    // Remplir le formulaire avec les données du client
+                    $('#clientId').val(response.id);
+                    $('#nom').val(response.nom);
+                    $('#prenom').val(response.prenom);
+                    $('#adresse_ville').val(response.adresse_ville);
+                    $('#adresse_quartier').val(response.adresse_quartier);
+                    $('#contact_whatsapp').val(response.contact_whatsapp);
+                    $('#type_client').val(response.type_client);
+                    // Ouvrir le modal
+                    $('#editClientModal').modal('show');
+                },
+                error: function(response) {
+                    alert('Une erreur s\'est produite lors de la récupération des détails du client.');
+                }
+            });
+        };
+
+        // Fonction pour enregistrer les modifications
+        $('#saveChangesBtn').on('click', function() {
+            var formData = {
+                'id': $('#clientId').val(),
+                'nom': $('#nom').val(),
+                'prenom': $('#prenom').val(),
+                'adresse_ville': $('#adresse_ville').val(),
+                'adresse_quartier': $('#adresse_quartier').val(),
+                'contact_whatsapp': $('#contact_whatsapp').val(),
+                'type_client': $('#type_client').val(),
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            };
+
+            $.ajax({
+                url: '{% url "edit_client" %}', // URL pour envoyer les modifications
+                method: 'POST',
+                data: formData,
+                success: function(response) {
+                    if (response.success) {
+                        // Fermer le modal
+                        $('#editClientModal').modal('hide');
+                        // Afficher le modal de succès
+                        $('#successModal').modal('show');
+                        // Mettre à jour la ligne dans la table
+                        var row = $('#clientsTable').find('input[data-id="' + response.client.id + '"]').closest('tr');
+                        row.find('td').eq(1).text(response.client.nom);
+                        row.find('td').eq(2).text(response.client.prenom);
+                        row.find('td').eq(3).text(response.client.adresse_ville);
+                        row.find('td').eq(4).text(response.client.adresse_quartier);
+                        row.find('td').eq(5).text(response.client.contact_whatsapp);
+                        row.find('td').eq(6).text(response.client.get_type_client_display);
+                    } else {
+                        alert('Une erreur s\'est produite lors de la modification du client.');
+                    }
+                },
+                error: function(response) {
+                    alert('Une erreur s\'est produite lors de la modification du client.');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

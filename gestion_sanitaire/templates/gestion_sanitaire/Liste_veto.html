@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% block title %}Liste des vétérinaires{% endblock %}
+{% block styles %}
+<style>
+    .main-content-bg {
+        background-color: #f3f3f3; /* Gris clair */
+        padding: 20px;
+    }
+    .modal-backdrop {
+        background-color: rgba(0, 0, 0, 0.3); /* Fond du modal moins sombre */
+    }
+    .modal-header {
+        background-color: #007bff; /* Bleu pour l'en-tête des modals */
+        color: #fff;
+        border-bottom: none;
+    }
+    .modal-body {
+        background-color: #fff; /* Fond blanc pour le corps des modals */
+    }
+    .modal-title {
+        color: #fff; /* Couleur du titre des modals */
+    }
+    .form-label {
+        font-weight: bold; /* Style des labels de formulaire */
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="main-content-bg">
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Liste des vétérinaires</h4>
+                        <div class="table-responsive">
+                            <!-- Boutons d'action -->
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <button title="Supprimer" id="deleteButton" class="btn btn-danger" disabled>Supprimer</button>
+                                </div>
+                                <div class="col-6 text-right">
+                                    <button title="Ajouter un vétérinaire" type="button" class="btn btn-primary" data-toggle="modal" data-target=".bd-example-modal-lg">
+                                        <i class="fa fa-plus-square" aria-hidden="true"></i> Nouveau vétérinaire
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Tableau des vétérinaires -->
+                            <form id="deleteForm" method="post" action="{% url 'supprimer_veto' %}">
+                                {% csrf_token %}
+                                <input type="hidden" id="selected-vetos" name="selected_veto_ids" value="">
+                                <table id="example" class="table display select" cellspacing="0" width="100%">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" id="selectAll" title="Tout sélectionner"></th>
+                                            <th>Nom</th>
+                                            <th>Contact</th>
+                                            <th>Spécialisation</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for veto in veto_list %}
+                                        <tr>
+                                            <td><input type="checkbox" name="selected_veto" value="{{ veto.id }}"></td>
+                                            <td>{{ veto.nom }}</td>
+                                            <td>{{ veto.contact }}</td>
+                                            <td>{{ veto.specialisation }}</td>
+                                            <td>
+                                                <a href="#" class="text-success fa-lg editButton" data-toggle="modal" data-target="#editModal" data-id="{{ veto.id }}" data-nom="{{ veto.nom }}" data-contact="{{ veto.contact }}" data-specialisation="{{ veto.specialisation }}">
+                                                    <i class="fa fa-pencil-square pr-3" aria-hidden="true" title="Modifier"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de création -->
+<div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Enregistrer un nouveau vétérinaire</h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="{% url 'creer_veto' %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="nom" class="form-label">Nom :</label>
+                        <input id="nom" style="background-color: #f3f6f9;" type="text" name="nom" class="form-control" placeholder="Nom">
+                    </div>
+                    <div class="form-group">
+                        <label for="contact" class="form-label">Contact :</label>
+                        <input id="contact" style="background-color: #f3f6f9;" type="text" name="contact" class="form-control" placeholder="Contact">
+                    </div>
+                    <div class="form-group">
+                        <label for="specialisation" class="form-label">Spécialisation :</label>
+                        <input id="specialisation" style="background-color: #f3f6f9;" type="text" name="specialisation" class="form-control" placeholder="Spécialisation">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="reset" class="btn btn-danger" data-dismiss="modal">Abandonner <span class="btn-icon-right"><i class="fa fa-close"></i></span></button>
+                        <button type="submit" class="btn btn-success">Valider <span class="btn-icon-right"><i class="fa fa-check"></i></span></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de modification -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Modification</h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm" method="post" action="{% url 'modifier_veto' %}">
+                    {% csrf_token %}
+                    <input type="hidden" id="edit-id" name="id">
+                    <div class="form-group">
+                        <label for="edit-nom" class="form-label">Nom :</label>
+                        <input id="edit-nom" style="background-color: #f3f6f9;" type="text" name="nom" class="form-control" placeholder="Nom">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-contact" class="form-label">Contact :</label>
+                        <input id="edit-contact" style="background-color: #f3f6f9;" type="text" name="contact" class="form-control" placeholder="Contact">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-specialisation" class="form-label">Spécialisation :</label>
+                        <input id="edit-specialisation" style="background-color: #f3f6f9;" type="text" name="specialisation" class="form-control" placeholder="Spécialisation">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="reset" class="btn btn-danger" data-dismiss="modal">Abandonner <span class="btn-icon-right"><i class="fa fa-close"></i></span></button>
+                        <button type="submit" class="btn btn-success">Valider <span class="btn-icon-right"><i class="fa fa-check"></i></span></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    $(document).ready(function () {
+        var table = $('#example').DataTable();
+
+        $('#example tbody').on('click', 'input[type="checkbox"]', function () {
+            var row = $(this).closest('tr');
+            if (this.checked) {
+                row.addClass('selected');
+            } else {
+                row.removeClass('selected');
+            }
+            updateButtonStates();
+        });
+
+        $('#selectAll').on('click', function () {
+            var isChecked = this.checked;
+            $('#example tbody input[type="checkbox"]').prop('checked', isChecked);
+            $('#example tbody tr').toggleClass('selected', isChecked);
+            updateButtonStates();
+        });
+
+        $('#example').on('page.dt', function () {
+            $('#selectAll').prop('checked', false);
+            $('#deleteButton').prop('disabled', true);
+        });
+
+        $('#deleteButton').on('click', function() {
+            $('#deleteForm').submit();
+        });
+        function updateButtonStates() {
+            var selectedRows = table.rows('.selected').data().length;
+            $('#deleteButton').prop('disabled', selectedRows === 0);
+        }
+
+        $('.editButton').on('click', function() {
+            var id = $(this).data('id');
+            var nom = $(this).data('nom');
+            var contact = $(this).data('contact');
+            var specialisation = $(this).data('specialisation');
+
+            $('#edit-id').val(id);
+            $('#edit-nom').val(nom);
+            $('#edit-contact').val(contact);
+            $('#edit-specialisation').val(specialisation);
+        });
+    });
+</script>
+{% endblock %}

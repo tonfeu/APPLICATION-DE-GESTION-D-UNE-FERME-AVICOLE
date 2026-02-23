@@ -1,0 +1,33 @@
+{% extends 'base2.html' %}
+{% block title %}Créer un Responsable{% endblock %}
+{% block content %}
+    <div class="container mt-5">
+        <h2>Créer un Responsable</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                {{ user_form.as_p }}
+            </div>
+            <div class="form-group">
+                <div class="form-check">
+                    {{ profile_form.responsable_ventes }}
+                    <label for="{{ profile_form.responsable_ventes.id_for_label }}">Responsable des ventes</label>
+                </div>
+                <div class="form-check">
+                    {{ profile_form.responsable_approvisionnement }}
+                    <label for="{{ profile_form.responsable_approvisionnement.id_for_label }}">Responsable de l'approvisionnement</label>
+                </div>
+                <div class="form-check">
+                    {{ profile_form.responsable_production }}
+                    <label for="{{ profile_form.responsable_production.id_for_label }}">Responsable de la production</label>
+                </div>
+                <div class="form-check">
+                    {{ profile_form.directeur }}
+                    <label for="{{ profile_form.directeur.id_for_label }}">Directeur</label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Créer</button>
+        </form>
+    </div>
+{% endblock %}
+

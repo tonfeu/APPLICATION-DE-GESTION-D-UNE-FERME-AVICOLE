@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Nouveau groupe de poulets{% endblock %}
+
+{% block styles %}
+<style>
+    /* Ajoutez ici vos styles personnalisés si nécessaire */
+    .card-title {
+        color: #2c3e50;
+    }
+    .hr-custom {
+        border: 6px solid #8b7356;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-between mb-3">
+        <div class="col-auto">
+            <a href="{% url 'liste_groupepou' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Retour à la liste des groupes
+            </a>
+        </div>
+    </div>
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h3 class="mb-4">Nouvelle bande</h3>
+                    <form id="groupepou_form" method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <!-- Détails du Groupe -->
+                            <div class="col-lg-6">
+                                <h4>Informations générales</h4>
+                                <hr class="hr-custom">
+                                <div class="form-group">
+                                    <label for="id_type" class="card-title">Type de Poule</label>
+                                    {{ form.type }}
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="id_description" class="card-title">Descriptions particulières</label>
+                                    {{ form.description }}
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_indicatif" class="card-title">Indicatif</label>
+                                    {{ form.indicatif }}
+                                </div>
+                            </div>
+                            <!-- Détails Numériques -->
+                            <div class="col-lg-6">
+                                <h4>Détails de la bande</h4>
+                                <hr class="hr-custom">
+                                <div class="form-group">
+                                    <label for="id_nombremale" class="card-title">Nombre de mâles</label>
+                                    {{ form.nombremale }}
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_nombrefemele" class="card-title">Nombre de femelles</label>
+                                    {{ form.nombrefemele }}
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_enclos" class="card-title">Enclos</label>
+                                    {{ form.enclos }}
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_arrivedate" class="card-title">Date d'arrivée</label>
+                                    {{ form.arrivedate }}
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_agemoyen" class="card-title">Âge moyen</label>
+                                    {{ form.agemoyen }}
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_poidsmoyen" class="card-title">Poids moyen</label>
+                                    {{ form.poidsmoyen }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="col-lg-12 text-center">
+                                <button type="submit" name="submit_action" value="save" class="btn btn-primary mx-2">Enregistrer</button>
+                                <button type="button" name="submit_action" value="save_and_create_another" class="btn btn-primary mx-2" style="background-color: #1e8449; border-color: #1e8449; onclick="submitForm()">Enregistrer et créer une autre bande</button>
+                                <a href="#" class="btn btn-secondary mx-2" onclick="resetForm()">Annuler</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+{% block scripts %}
+<script>
+    function resetForm() {
+        document.getElementById("groupepou_form").reset();
+    }
+
+
+</script>
+{% endblock %}

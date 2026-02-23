@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Unité de Mesure</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Abbreviation</th>
+                <!-- Autres champs de UniteDeMesure -->
+            </tr>
+        </thead>
+        <tbody>
+            {% for unite in unites %}
+            <tr>
+                <td>{{ unite.nom }}</td>
+                <td>{{ unite.abbreviation }}</td>
+                <!-- Autres champs de UniteDeMesure -->
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Formulaire pour ajouter une unité -->
+    <form method="post" action="{% url 'add_unite' %}">
+        {% csrf_token %}
+        {{ unite_form.as_p }}
+        <button type="submit">Ajouter Unité</button>
+    </form>
+
+{% endblock %}

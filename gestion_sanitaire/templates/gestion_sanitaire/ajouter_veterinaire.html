@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Ajouter un vétérinaire{% endblock %}
+{% block content %}
+<div class="container mt-3">
+    <h2>Ajouter un vétérinaire</h2>
+    <form method="post" action="{% url 'ajouter_veterinaire' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Ajouter</button>
+    </form>
+</div>
+{% endblock %}

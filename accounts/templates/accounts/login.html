@@ -1,0 +1,267 @@
+<!-- templates/accounts/login.html -->
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AviGest | Page de Connexion Moderne</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style1.css' %}">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+*, html, body {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #f3f4f6;
+}
+
+.header {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 20px;
+    animation: fadeIn 2s ease-in-out;
+}
+
+.app-name {
+    font-size: 3rem;
+    font-weight: 600;
+    background: linear-gradient(45deg, #6a11cb, #2575fc);
+    -webkit-background-clip: text;
+    color: transparent;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 10px 20px;
+    border-radius: 50px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.container {
+    width: 90vw;
+    max-width: 800px;
+    height: 70vh;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas: "login";
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    border-radius: 15px;
+    background: white;
+    overflow: hidden;
+    animation: slideIn 1s ease-in-out;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.design {
+    grid-area: design;
+    display: none;
+    position: relative;
+}
+
+img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-top-left-radius: 15px;
+    border-bottom-left-radius: 15px;
+}
+
+.login {
+    grid-area: login;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: white;
+    position: relative;
+    z-index: 2;
+}
+
+.login h3.title {
+    margin: 15px 0;
+    font-weight: 600;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    position: relative;
+}
+
+.login h3.title::after {
+    content: '';
+    width: 50px;
+    height: 3px;
+    background: #6a11cb;
+    display: block;
+    margin: 8px auto 0;
+    border-radius: 5px;
+}
+
+.text-input {
+    position: relative;
+    background: #f0f2f5;
+    height: 45px;
+    display: flex;
+    width: 100%;
+    max-width: 400px;
+    align-items: center;
+    border-radius: 10px;
+    padding: 0 15px;
+    margin: 15px 0;
+    transition: background 0.3s ease;
+}
+
+.text-input input {
+    background: none;
+    border: none;
+    outline: none;
+    width: 100%;
+    height: 100%;
+    margin-left: 10px;
+    font-size: 16px;
+    color: #333;
+}
+
+.text-input i {
+    color: #a0a4a8;
+}
+
+.text-input input:focus {
+    background: #e4e7eb;
+}
+
+::placeholder {
+    color: #a0a4a8;
+}
+
+.login-btn {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px;
+    color: white;
+    background: linear-gradient(45deg, #6a11cb, #2575fc);
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.login-btn:hover {
+    background: linear-gradient(45deg, #2575fc, #6a11cb);
+    transform: translateY(-3px);
+}
+
+a {
+    font-size: 14px;
+    color: #9a9a9a;
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+}
+
+a.forgot {
+    margin-top: 15px;
+    transition: color 0.3s ease;
+}
+
+a.forgot:hover {
+    color: #2575fc;
+}
+
+.create {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    bottom: 30px;
+}
+
+.create a {
+    color: #2575fc;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.create a:hover {
+    color: #6a11cb;
+}
+
+.create i {
+    color: #2575fc;
+    margin-left: 10px;
+    transition: transform 0.3s ease;
+}
+
+.create:hover i {
+    transform: translateX(5px);
+}
+
+@media (min-width: 768px) {
+    .container {
+        grid-template-columns: 50% 50%;
+        grid-template-areas: "design login";
+    }
+
+    .design {
+        display: block;
+    }
+}
+
+    </style>
+</head>
+
+<body class="bg-light">
+    <div class="header">
+        <h1 class="app-name">AviGest</h1>
+    </div>
+    <div class="container">
+        <div class="design">
+            <img src="{% static 'images/logo.jpg' %}" alt="Logo">
+        </div>
+        <div class="login">
+            <h3 class="title">Connexion</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div class="text-input">
+                    <i class="ri-user-fill"></i>
+                    {{ form.username }}
+                </div>
+                <div class="text-input">
+                    <i class="ri-lock-fill"></i>
+                    {{ form.password }}
+                </div>
+                <button type="submit" class="login-btn">SE CONNECTER</button>
+            </form>
+            <a href="#" class="forgot">Nom d'utilisateur/Mot de passe oublié ?</a>
+            <div class="create">
+                <a href="#">Créer un compte</a>
+                <i class="ri-arrow-right-fill"></i>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

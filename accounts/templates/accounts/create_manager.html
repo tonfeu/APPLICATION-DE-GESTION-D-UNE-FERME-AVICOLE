@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Créer un Responsable{% endblock %}
+{% block content %}
+<div class="container">
+    <h2>Créer un Responsable</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ manager_form.as_p }}
+        <button type="submit" class="btn btn-primary">Créer</button>
+    </form>
+</div>
+{% endblock %}
